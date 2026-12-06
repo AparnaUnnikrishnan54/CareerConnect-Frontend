@@ -1,11 +1,83 @@
-import { faE, faEnvelope, faEye, faEyeSlash, faLock, faUser, faUserCheck } from '@fortawesome/free-solid-svg-icons'
+import { faBuilding, faEnvelope, faEye, faEyeSlash, faLock, faUser, faUserCheck } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import api from "../api/axiosInstance";
+import { toast } from 'react-toastify'
 
 function Register() {
-  const [showPswd,setShowPswd]=useState(false)
-  const [showConfirmPswd,setShowConfirmPswd]=useState(false)
+  const [showPswd, setShowPswd] = useState(false)
+  const [showConfirmPswd, setShowConfirmPswd] = useState(false)
+  const [searchParams] = useSearchParams()
+
+  const [role, setRole] = useState(() =>
+    searchParams.get('role') === 'recruiter'
+      ? 'recruiter'
+      : 'job-seeker'
+  )
+
+
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [companyName, setCompanyName] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [website, setWebsite] = useState('')
+  const [companyLocation, setCompanyLocation] = useState('')
+  const [industry, setIndustry] = useState('')
+  const [companySize, setCompanySize] = useState('')
+  const [companyDescription, setCompanyDescription] = useState('')
+  const navigate = useNavigate()
+
+  const [termsAccepted, setTermsAccepted] = useState(false)
+  const [showTermsError, setShowTermsError] = useState(false)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const handleRegister = async (e) => {
+    e.preventDefault()
+    if (!termsAccepted) {
+      setShowTermsError(true)
+      return
+    }
+
+    setShowTermsError(false)
+    // Check whether passwords match
+    if (password !== confirmPassword) {
+      toast.error('Passwords do not match')
+      return
+    }
+    try {
+      setError('')
+      setLoading(true)
+
+      const response = await api.post('/users/register', {
+        username,
+        email,
+        password,
+        role: role === 'job-seeker' ? 'jobSeeker' : 'recruiter',
+        ...(role === 'recruiter' && { companyName ,website,companyLocation,industry,companySize,companyDescription})
+      })
+      toast.success(response.data.message || 'Registration successful!')
+
+      setTimeout(() => {
+        navigate(
+          role === 'recruiter'
+            ? '/login?role=recruiter'
+            : '/login'
+        )
+      }, 1500)
+
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || 'Registration failed. Please try again.'
+      )
+    }
+    finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <section className='min-h-screen bg-blue-50 flex items-center justify-center px-4 py-10'>
       <div className='w-full max-w-7xl bg-white rounded-2xl shadow-xl grid grid-cols-1 md:grid-cols-2 overflow-hidden'>
@@ -18,90 +90,219 @@ function Register() {
             <h1 className='text-xl md:text-2xl font-bold text-gray-900'>Career<span className='text-blue-600'>Connect</span></h1>
           </Link>
           <h2 className='text-gray-900 font-bold text-3xl mb-2'>Create Your Account</h2>
-          <p className='text-gray-500 mb-7'>Join CareerConnect and take the next step towards your dream career.</p>
-          
+          <p className='text-gray-500 mb-7'>Register Now to Join CareerConnect</p>
+
           {/* form */}
-          <form className='space-y-5'>
-            {/* full name   */}
+          <form className='space-y-5' onSubmit={handleRegister}>
+
+            {/* role  */}
             <div>
-              <label htmlFor="name" className='text-sm font-semibold text-gray-700'>Full Name</label>
+              <label htmlFor="role" className='font-semibold text-sm text-gray-700' required>Register As</label>
+              <select name="role" value={role} onChange={(e) => setRole(e.target.value)} className='w-full border mt-2 border-gray-200 py-3 px-4 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 text-gray-600' defaultValue='job-seeker'>
+                <option value="job-seeker">Job Seeker</option>
+                <option value="recruiter">Recruiter</option>
+              </select>
+            </div>
+            {/* full name /recruiter name  */}
+            <div>
+              <label htmlFor="name" className='text-sm font-semibold text-gray-700'>
+                {
+                  role == 'job-seeker' ? 'Full Name' : 'Recruiter Name'
+                }
+              </label>
               <div className='mt-2 relative'>
-                <FontAwesomeIcon icon={faUser} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400'/>
-                <input type="text" placeholder='Enter your full name' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100'/>
+                <FontAwesomeIcon icon={faUser} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
+                <input value={username} onChange={(e) => setUsername(e.target.value)} type="text" placeholder='Enter your name' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
               </div>
             </div>
-            {/* email */}
+
+                {/* email */}
             <div>
-              <label htmlFor="email" className='text-sm font-semibold text-gray-700'>Email</label>
+              <label htmlFor="email" className='text-sm font-semibold text-gray-700'>{role === 'job-seeker' ? 'Email' : 'Work Email'}</label>
               <div className='mt-2 relative'>
-                <FontAwesomeIcon icon={faEnvelope} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400'/>
-                <input type="email" placeholder='Enter your email' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100'/>
+                <FontAwesomeIcon icon={faEnvelope} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
+                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder='Enter your email' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
               </div>
             </div>
+
+            
+            {/* Additional company details - recruiter only */}
+            {role === 'recruiter' && (
+              <>
+              {/* company name */}
+              <div>
+                  <label className="text-sm font-semibold text-gray-700">
+                    Company Name
+                  </label>
+                  <input
+                    type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    placeholder="Enter company name"
+                    required
+                    className="w-full border border-gray-200 rounded-lg py-3 px-4 mt-2 outline-none focus:border-blue-500"
+                  />
+                </div>
+                {/* Company Website */}
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">
+                    Company Website
+                  </label>
+                  <input
+                    type="url"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    placeholder="https://www.example.com"
+                    required
+                    className="w-full border border-gray-200 rounded-lg py-3 px-4 mt-2 outline-none focus:border-blue-500"
+                  />
+                </div>
+
+                {/* Company Location */}
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">
+                    Company Location
+                  </label>
+                  <input
+                    type="text"
+                    value={companyLocation}
+                    onChange={(e) => setCompanyLocation(e.target.value)}
+                    placeholder="e.g. Kochi, Kerala"
+                    required
+                    className="w-full border border-gray-200 rounded-lg py-3 px-4 mt-2 outline-none focus:border-blue-500"
+                  />
+                </div>
+
+                {/* Industry */}
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">
+                    Industry
+                  </label>
+                  <select
+                    value={industry}
+                    onChange={(e) => setIndustry(e.target.value)}
+                    required
+                    className="w-full border border-gray-200 rounded-lg py-3 px-4 mt-2 outline-none focus:border-blue-500"
+                  >
+                    <option value="">Select Industry</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Software Development">Software Development</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Education">Education</option>
+                    <option value="Manufacturing">Manufacturing</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                {/* Company Size */}
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">
+                    Company Size
+                  </label>
+                  <select
+                    value={companySize}
+                    onChange={(e) => setCompanySize(e.target.value)}
+                    required
+                    className="w-full border border-gray-200 rounded-lg py-3 px-4 mt-2 outline-none focus:border-blue-500"
+                  >
+                    <option value="">Select Company Size</option>
+                    <option value="1-10">1-10 employees</option>
+                    <option value="11-50">11-50 employees</option>
+                    <option value="51-200">51-200 employees</option>
+                    <option value="201-500">201-500 employees</option>
+                    <option value="501+">501+ employees</option>
+                  </select>
+                </div>
+
+                {/* Company Description */}
+                <div>
+                  <label className="text-sm font-semibold text-gray-700">
+                    Company Description
+                  </label>
+                  <textarea
+                    value={companyDescription}
+                    onChange={(e) => setCompanyDescription(e.target.value)}
+                    placeholder="Tell us about your company..."
+                    required
+                    rows={3}
+                    className="w-full border border-gray-200 rounded-lg py-3 px-4 mt-2 outline-none focus:border-blue-500"
+                  />
+                </div>
+              </>
+            )}
+
             {/* password */}
             <div>
               <label htmlFor="password" className='text-sm font-semibold text-gray-700'>Password</label>
               <div className='mt-2 relative'>
-                <FontAwesomeIcon icon={faLock} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400'/>
-                <input type={showPswd? "text":"password"} placeholder='Create a password' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100'/>
-                <button onClick={()=>setShowPswd(!showPswd)} className='absolute right-4 top-1/2 -translate-1/2 text-gray-400'> 
-                  <FontAwesomeIcon icon={showPswd?faEyeSlash:faEye}/>
-                 </button>
+                <FontAwesomeIcon icon={faLock} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
+                <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPswd ? "text" : "password"} placeholder='Create a password' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
+                <button onClick={() => setShowPswd(!showPswd)} type='button' className='absolute right-4 top-1/2 -translate-1/2 text-gray-400'>
+                  <FontAwesomeIcon icon={showPswd ? faEyeSlash : faEye} />
+                </button>
               </div>
             </div>
             {/* confirm password */}
             <div>
               <label htmlFor="confirmPassword" className='text-sm font-semibold text-gray-700'>Confirm Password</label>
               <div className='mt-2 relative'>
-                <FontAwesomeIcon icon={faLock} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400'/>
-                <input type={showConfirmPswd? "text":"password"} placeholder='Confirm your password' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100'/>
-                <button onClick={()=>setShowConfirmPswd(!showConfirmPswd)} className='absolute right-4 top-1/2 -translate-1/2 text-gray-400'>
-                  <FontAwesomeIcon icon={showConfirmPswd? faEyeSlash:faEye}/>
+                <FontAwesomeIcon icon={faLock} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
+                <input value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} type={showConfirmPswd ? "text" : "password"} placeholder='Confirm your password' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
+                <button onClick={() => setShowConfirmPswd(!showConfirmPswd)} type='button' className='absolute right-4 top-1/2 -translate-1/2 text-gray-400'>
+                  <FontAwesomeIcon icon={showConfirmPswd ? faEyeSlash : faEye} />
                 </button>
               </div>
+              {confirmPassword.length > 0 && (
+                <p className={`text-xs mt-2 ${password === confirmPassword ? 'text-green-600' : 'text-red-500'
+                  }`}>
+                  {password === confirmPassword
+                    ? 'Passwords match'
+                    : 'Passwords do not match'}
+                </p>
+              )}
             </div>
-            {/* bio */}
-            <div>
-              <label htmlFor="bio" className='text-sm font-semibold text-gray-700'>
-                Bio <span className='text-gray-400 font-extralight'>(Optional)</span>
-              </label>
-              <textarea type="text" placeholder='Tell us a little about yourself...' rows={3} className='mt-2 w-full border border-gray-200 rounded-lg py-3 pl-4 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100'/>
-            </div>
-            {/* profile pic */}
-            <div>
-              <label htmlFor="profilePic" className='text-sm font-semibold text-gray-700'>
-                Profile Picture <span className='text-gray-400 font-extralight'>(Optional)</span>
-              </label>
-              <input type="file" accept='image/png,image/jpeg,image/webp' className='mt-2 w-full text-sm text-gray-500 file:mr-4 file:font-semibold file:bg-blue-100 file:text-blue-600 file:rounded-lg file:px-4 file:py-2 hover:file:bg-blue-200'/>
-            </div>
-            {/* role  */}
-            <div>
-              <label htmlFor="role" className='font-semibold text-sm text-gray-700' required>Register As</label>
-              <select name="role" id="role" className='w-full border mt-2 border-gray-200 py-3 px-4 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 text-gray-600' defaultValue='job-seeker'>
-                <option value="job-seeker">Job Seeker</option>
-                <option value="employer">Employer</option>
-              </select>
-            </div>
+
             {/* terms and conditions */}
-            <label className='text-sm text-gray-600 flex text-start gap-2'>
-              <input type="checkbox" required className=' accent-blue-600' />
-               <span>I agree to the <Link to='/terms' className='text-blue-600 hover:underline'>Terms & Conditions </Link>and Privacy Policy. </span>
-            </label>
+            <div>
+              <label className='text-sm text-gray-600 flex text-start gap-2'>
+                <input type="checkbox" required className=' accent-blue-600 mt-1'
+                  checked={termsAccepted}
+                  onChange={(e) => {
+                    setTermsAccepted(e.target.checked)
+                    setShowTermsError(false)
+                  }} />
+                <span>I agree to the <Link to='/terms' className='text-blue-600 hover:underline'>Terms & Conditions </Link>and Privacy Policy. </span>
+              </label>
+              {showTermsError && (
+                <p className='text-red-500 text-xs mt-1 ml-6'>
+                  You must agree to the Terms & Conditions to register.
+                </p>
+              )}
+            </div>
             {/* create ac btn  */}
-            <button type='submit' className='text-white bg-blue-600 font-semibold w-full py-2 flex gap-3 items-center justify-center rounded-lg hover:bg-blue-700 transition-colors'>
-              <FontAwesomeIcon icon={faUserCheck}/>  Create Account
+            <button type='submit' disabled={loading} className='text-white bg-blue-600 font-semibold w-full py-2 flex gap-3 items-center justify-center rounded-lg hover:bg-blue-700 transition-colors'>
+              <FontAwesomeIcon icon={faUserCheck} /> {loading ? 'Registering...' : 'Register'}
             </button>
+
+            {error && <p className="text-red-500">{error}</p>}
           </form>
-          
+
           {/* login  */}
-          <p className='text-sm text-gray-600 mt-7 text-center'>Already have an account? <Link to='/login' className='text-blue-600 font-semibold hover:text-blue-800' >Login</Link> </p>
+          <p className='text-sm text-gray-600 mt-7 text-center'>Already have an account?
+            <Link
+              to={role === 'recruiter' ? '/login?role=recruiter' : '/login'}
+              className='text-blue-600 font-semibold hover:text-blue-800'
+            >
+              Login
+            </Link>
+          </p>
         </div>
 
         {/* right side- illustration */}
         <div className='hidden md:flex flex-col pt-30 items-center bg-blue-50 p-5 text-center'>
-          <h2 className="text-3xl font-bold text-blue-700 mb-4">Your Future Starts Here</h2>
-          <p className="text-gray-600 leading-relaxed mb-6">Build your profile, explore opportunities and get closer to your dream career.</p>
-          <img src="/reg_page_image-removebg-preview.png" alt="" style={{height:'500px',width:'500px'}} />
+          <p className="text-blue-700 leading-relaxed mb-6">Build your profile, explore opportunities and get closer to your dream career.</p>
+          <img src="/reg_page_image-removebg-preview.png" alt="" style={{ height: '500px', width: '500px' }} />
           <p className="text-blue-600 font-medium mt-6">Create. Connect. Grow.</p>
         </div>
 

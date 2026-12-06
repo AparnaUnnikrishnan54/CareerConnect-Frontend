@@ -7,7 +7,7 @@ function Navbar() {
     const [menuStatus,setMenuStatus]=useState(false)
   return (
     <nav className='bg-white border-b border-gray-200 sticky top-0 z-50'>
-        <div className='max-w-7xl mx-auto px-2 py-4 flex items-center justify-between'>
+        <div className=' px-8 py-4 flex items-center justify-between'>
             {/* logo */}
             <Link to='/' className='flex items-center gap-2'>
                 <img src="/joblogo-removebg-preview.png" alt="" 
@@ -17,15 +17,17 @@ function Navbar() {
 
             {/* nav links */}
             <div className='hidden md:flex items-center gap-7'>
-                <Link to='/' className='text-blue-600 font-semibold'>Home</Link>
-                <a href="#featured" className='text-gray-600 hover:text-blue-600 transition'>Find Jobs</a>
-                <a href="#categories" className='text-gray-600 hover:text-blue-600 transition'>Categories</a>
-                <a href="#about" className='text-gray-600 hover:text-blue-600 transition'>About</a>
+                <Link to='/' className=' text-base text-gray-600 hover:text-blue-600 transition'>Home</Link>
+                <Link to='/jobs' className='text-base text-gray-600 hover:text-blue-600 transition'>Jobs</Link>
+                <Link to='/contact' className='text-base text-gray-600 hover:text-blue-600 transition'>Contact Us</Link>
+                {/* <a href="#featured" className='text-gray-600 hover:text-blue-600 transition'>Find Jobs</a>
+                <a href="#categories" className='text-gray-600 hover:text-blue-600 transition'>Categories</a> */}
+                {/* <a href="#about" className='text-gray-600 hover:text-blue-600 transition'>About</a> */}
             </div>
 
             {/* login , register btn */}
             <div className='hidden md:flex items-center gap-5'>
-                <Link to='/login' className='text-gray-700 font-medium hover:text-blue-600 transition'>Login</Link>
+                <Link to='/login' className='text-lg text-gray-900  hover:text-blue-600 transition'>Login</Link>
                 <Link to='/register' className='bg-blue-600 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition'>Get Started</Link>
             </div>
 
@@ -42,7 +44,7 @@ function Navbar() {
             {/* when menustatus is true , the menu icon is displayed on small screens with p-5 and hidden in md , otherwise hidden hides it */}
             <div className='flex flex-col gap-4'>
                 <Link to='/' onClick={()=>setMenuStatus(false)} >Home</Link>
-                <a href='#featured' onClick={()=>setMenuStatus(false)} >Find Jobs</a>
+                <Link to='/jobs' >Find Jobs</Link>
                 <a href="#categories" onClick={()=>setMenuStatus(false)}>Categories</a>
                 <a href="#about" onClick={()=>setMenuStatus(false)}>About</a>
                 <hr />

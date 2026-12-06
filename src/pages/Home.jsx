@@ -1,74 +1,187 @@
-import { faArrowRight, faBriefcase, faChartLine, faComputer, faHandshake, faLocationDot, faPalette, faRocket, faSackDollar, faSearch } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowRight,
+  faBuilding,
+  faBriefcase,
+  faChartLine,
+  faComputer,
+  faHandshake,
+  faLocationDot,
+  faPalette,
+  faRocket,
+  faSackDollar,
+  faSearch
+} from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import JobCard from '../components/JobCard'
+import { getJobsAPI } from '../api/allApi/jobAPI'
 
 
 function Home() {
-  const jobs = [
-  {
-    id: 1,
-    company: 'Tech Solutions',
-    title: 'Frontend Developer',
-    type: 'Full-time',
-    location: 'Bengaluru',
-    experience: 'Entry Level',
-    salary: '₹4 - 8 LPA'
-  },
-  {
-    id: 2,
-    company: 'Innovate Labs',
-    title: 'Backend Developer',
-    type: 'Full-time',
-    location: 'Hyderabad',
-    experience: 'Entry Level',
-    salary: '₹5 - 10 LPA'
-  },
-  {
-    id: 3,
-    company: 'Creative Studio',
-    title: 'UI/UX Designer',
-    type: 'Remote',
-    location: 'Kochi',
-    experience: 'Entry Level',
-    salary: '₹3 - 6 LPA'
-  }
-]
+
   return (
     <>
-      {/* MAIN SECTION */}
-      <section className='bg-blue-50 px-6 py-20 text-center'>
-        <div className='max-w-4xl mx-auto'>
-          <p className='text-blue-600 font-semibold mb-4'>YOUR NEXT OPPORTUNITY STARTS HERE</p>
-          <h1 className='text-gray-900  font-bold text-4xl md:text-6xl mb-6'>Find Your <span className='text-blue-600'>Dream Job</span></h1>
-          <p className='text-gray-600 text-lg max-w-2xl mx-auto mb-10'>Discover opportunities that match your skills and career goals. Take the next step in your career with CareerConnect.</p>
-          {/* job search form */}
-          <div className='max-w-3xl mx-auto bg-white rounded-xl shadow-md p-3 flex flex-col gap-3 md:flex-row'>
-            <div className='relative flex-1'>
-              <FontAwesomeIcon icon={faSearch} className='absolute text-gray-400 left-4 top-1/2 -translate-y-1/2'/>
-              <input type="text" placeholder='Job title or keyword' className='w-full flex-1 px-3 py-3 pl-11 border border-gray-200 rounded-lg ' />
+
+      {/* TOP SECTION */}
+      <section className="bg-blue-50 px-6 py-20 md:py-28">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 items-center gap-12">
+
+          {/* LEFT CONTENT */}
+          <div className="text-center lg:text-left">
+
+            <p className="text-blue-600 font-semibold text-sm tracking-wider uppercase mb-5">
+              Welcome to CareerConnect
+            </p>
+
+            <h1 className="text-gray-900 font-bold text-4xl sm:text-5xl lg:text-6xl leading-tight mb-6">
+              Find Talent.
+              <span className="text-blue-600"> Discover Opportunities.</span>
+            </h1>
+
+            <p className="text-gray-600 text-base md:text-lg leading-8 max-w-xl mx-auto lg:mx-0 mb-9">
+              Connecting skilled professionals with opportunities and helping
+              businesses find the right talent to grow. Take your next step
+              with CareerConnect.
+            </p>
+
+            {/* CTA BUTTONS */}
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+
+              <Link
+                to="/jobs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-7 py-3.5 rounded-lg font-semibold hover:bg-blue-700 transition"
+              >
+                Explore Jobs
+                <FontAwesomeIcon icon={faArrowRight} />
+              </Link>
+
+              <Link
+                to="/register?role=recruiter"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-gray-800 border border-gray-300 px-7 py-3.5 rounded-lg font-semibold hover:border-blue-500 hover:text-blue-600 transition"
+              >
+                <FontAwesomeIcon icon={faBuilding} />
+                Hire Talent
+              </Link>
+
             </div>
-            <div className='relative flex-1'>
-              <FontAwesomeIcon icon={faLocationDot} className='absolute text-gray-400 left-4 top-1/2 -translate-y-1/2'/>
-              <input type="text" placeholder='Location' className='w-full flex-1 py-3 px-3 pl-11 border border-gray-200 rounded-lg ' />
-            </div>
-            <button className=' bg-blue-600 text-white py-3 md:px-4 rounded-lg font-semibold hover:bg-blue-700'>Find Jobs</button>
+
+            <p className="text-gray-500 text-sm mt-6">
+              Opportunities for professionals. Solutions for employers.
+            </p>
+
           </div>
 
-          <p className='text-gray-500 text-sm mt-5'>Popular searches: React Developer, Python Developer, UI/UX Designer</p>
+          {/* RIGHT IMAGE */}
+          <div className="flex justify-center lg:justify-end">
+
+            <img
+              src="/woman-working-with-computer-bright-colorful-vector-illustration-removebg-preview.png"
+              alt="Professional working on a computer"
+              className="w-full max-w-md lg:max-w-xl h-auto object-contain"
+            />
+
+          </div>
+
         </div>
       </section>
+
+      {/* JOB SEEKERS AND RECRUITERS SECTION */}
+      <section className="bg-white px-6 py-16 md:py-20">
+        <div className="max-w-7xl mx-auto">
+
+          {/* SECTION HEADING */}
+          <div className="text-center mb-12">
+            <p className="text-blue-600 font-semibold mb-3">
+              BUILT FOR EVERYONE
+            </p>
+
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              Opportunities for Everyone
+            </h2>
+
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Whether you're looking for your next career opportunity or
+              searching for the right talent, CareerConnect brings you together.
+            </p>
+          </div>
+
+          {/* CARDS */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            {/* JOB SEEKER CARD */}
+            <div className="border border-gray-200 rounded-xl p-8 hover:shadow-lg hover:border-blue-300 transition">
+
+              <div className="bg-blue-100 text-blue-600 w-14 h-14 rounded-lg flex items-center justify-center mb-6">
+                <FontAwesomeIcon icon={faBriefcase} className="text-2xl" />
+              </div>
+
+              <h3 className="text-xl font-bold text-gray-900 mb-3">
+                For Job Seekers
+              </h3>
+
+              <p className="text-gray-600 leading-7 mb-6">
+                Discover opportunities that match your skills, apply for
+                jobs and keep track of your applications in one place.
+              </p>
+
+              <Link
+                to="/jobs"
+                className="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-800 transition"
+              >
+                Explore Opportunities
+                <FontAwesomeIcon icon={faArrowRight} />
+              </Link>
+
+            </div>
+
+            {/* RECRUITER CARD */}
+            <div className="border border-gray-200 rounded-xl p-8 hover:shadow-lg hover:border-blue-300 transition">
+
+              <div className="bg-purple-100 text-purple-600 w-14 h-14 rounded-lg flex items-center justify-center mb-6">
+                <FontAwesomeIcon icon={faBuilding} className="text-2xl" />
+              </div>
+
+              <h3 className="text-xl font-bold text-gray-900 mb-3">
+                For Recruiters
+              </h3>
+
+              <p className="text-gray-600 leading-7 mb-6">
+                Connect with potential candidates, publish job openings
+                and manage applications through a simple recruitment platform.
+              </p>
+
+              <Link
+                to="/register?role=recruiter"
+                className="inline-flex items-center gap-2 text-purple-600 font-semibold hover:text-purple-800 transition"
+              >
+                Start Hiring
+                <FontAwesomeIcon icon={faArrowRight} />
+              </Link>
+
+            </div>
+
+          </div>
+        </div>
+      </section>
+
 
       {/* CATEGORIES SECTION */}
       <section id='categories' className='px-6 py-20 bg-white'>
         <div className='max-w-7xl mx-auto'>
 
-          <div className='text-center mb-12'>
-            <p className='text-blue-600 font-semibold mb-3'>EXPLORE OPPORTUNITIES</p>
-            <h2 className='text-3xl md:text-4xl font-bold text-gray-900 mb-4'>Popular Categories</h2>
-            <p className='text-gray-600 max-w-2xl mx-auto'>
-              Explore different career paths and find opportunities that match your interests and skills.
+          <div className="text-center mb-12">
+            <p className="text-blue-600 font-semibold mb-3">
+              EXPLORE CAREER PATHS
+            </p>
+
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              Explore Jobs by Category
+            </h2>
+
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Browse opportunities across different industries and find
+              a career path that matches your interests and skills.
             </p>
           </div>
 
@@ -117,178 +230,297 @@ function Home() {
       </section>
 
 
-      {/* FEATURED JOBS SECTION */}
-      <section id='featured' className='bg-gray-50 px-6 py-20'>
-        <div className='max-w-7xl mx-auto'>
+      {/* HOW IT WORKS SECTION */}
+      <section className="bg-gray-50 px-6 py-20">
+        <div className="max-w-7xl mx-auto">
 
-          <div className='flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10'>
+          {/* HEADING */}
+          <div className="text-center mb-12">
+            <p className="text-blue-600 font-semibold mb-3">
+              SIMPLE AND STRAIGHTFORWARD
+            </p>
 
-            <div>
-              <p className='text-blue-600 font-semibold mb-3'>CAREER OPPURTUNITIES</p>
-              <h2 className='text-gray-900 text-3xl md:text-4xl font-bold'>Featured Jobs</h2>
-              <p className="text-gray-600">Discover opportunities from different companies.</p>
-            </div>
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              How CareerConnect Works
+            </h2>
 
-            <Link to='/jobs' className='text-blue-600 hover:text-blue-800'>View All Jobs <FontAwesomeIcon icon={faArrowRight} /> </Link>
-
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              A simple process to help job seekers find opportunities
+              and recruiters connect with the right talent.
+            </p>
           </div>
 
-          {/* job cards */}
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
-            {
-              jobs.map((job)=>(
-                <JobCard key={job.id} job={job}/>
-              ))
-            }
+            {/* JOB SEEKER WORKFLOW */}
+            <div className="bg-white border border-gray-200 rounded-xl p-7 md:p-8">
 
-            {/* <div className='bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition'>
+              <h3 className="text-xl font-bold text-gray-900 mb-7">
+                For Job Seekers
+              </h3>
 
-              <div className='flex items-start justify-between mb-5'>
+              <div className="space-y-7">
 
-                <div className='flex flex-row gap-3'>
-                  <div className='bg-blue-200 text-blue-700 w-12 h-12 rounded-lg flex items-center justify-center font-bold text-xl'>T</div>
-                  <h4 className='text-gray-500 font-semibold my-auto text-lg'>Tech Solutions</h4>
-                </div>
+                {[
+                  {
+                    number: '01',
+                    title: 'Create Your Account',
+                    description: 'Register and set up your professional profile.'
+                  },
+                  {
+                    number: '02',
+                    title: 'Explore Opportunities',
+                    description: 'Browse jobs that match your skills and interests.'
+                  },
+                  {
+                    number: '03',
+                    title: 'Apply for Jobs',
+                    description: 'Submit applications and share your resume.'
+                  },
+                  {
+                    number: '04',
+                    title: 'Track Applications',
+                    description: 'Stay updated on your application progress.'
+                  }
+                ].map((step) => (
+                  <div key={step.number} className="flex gap-4">
 
-                <span className='bg-green-100 text-green-700 text-xs px-3 font-semibold rounded-full '>Full-time</span>
+                    <div className="shrink-0 w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">
+                      {step.number}
+                    </div>
+
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-1">
+                        {step.title}
+                      </h4>
+
+                      <p className="text-sm text-gray-600 leading-6">
+                        {step.description}
+                      </p>
+                    </div>
+
+                  </div>
+                ))}
+
               </div>
-
-              <h3 className='text-xl font-bold text-gray-900 mb-3'>Frontend Developer</h3>
-
-
-              <div className='flex flex-wrap gap-4 text-sm text-gray-500 mb-5'>
-                <span><FontAwesomeIcon icon={faLocationDot} /> Bengaluru</span>
-                <span><FontAwesomeIcon icon={faBriefcase} /> Entry Level</span>
-              </div>
-
-              <div className='border-t border-gray-200 pt-5 flex items-center justify-between gap-3'>
-                <p className='text-lg font-bold text-gray-900'>₹4 - 8 LPA</p>
-                <button className='bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-blue-700 transition'>Apply Now <FontAwesomeIcon icon={faArrowRight} /> </button>
-              </div>
-
             </div>
 
-            <div className='bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition'>
+            {/* RECRUITER WORKFLOW */}
+            <div className="bg-white border border-gray-200 rounded-xl p-7 md:p-8">
 
-              <div className='flex items-start justify-between mb-5'>
+              <h3 className="text-xl font-bold text-gray-900 mb-7">
+                For Recruiters
+              </h3>
 
-                <div className='flex flex-row gap-3'>
-                  <div className='bg-yellow-200 text-yellow-700 w-12 h-12 rounded-lg flex items-center justify-center font-bold text-xl'>I</div>
-                  <h4 className='text-gray-500 font-semibold my-auto text-lg'>Innovate Labs</h4>
-                </div>
+              <div className="space-y-7">
 
-                <span className='bg-green-100 text-green-700 text-xs px-3 font-semibold rounded-full '>Full-time</span>
+                {[
+                  {
+                    number: '01',
+                    title: 'Register as a Recruiter',
+                    description: 'Create your recruiter account on CareerConnect.'
+                  },
+                  {
+                    number: '02',
+                    title: 'Complete Verification',
+                    description: 'Get your recruiter account reviewed and verified.'
+                  },
+                  {
+                    number: '03',
+                    title: 'Post Job Openings',
+                    description: 'Publish opportunities for potential candidates.'
+                  },
+                  {
+                    number: '04',
+                    title: 'Manage Applicants',
+                    description: 'Review applications and manage the hiring process.'
+                  }
+                ].map((step) => (
+                  <div key={step.number} className="flex gap-4">
+
+                    <div className="shrink-0 w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-sm">
+                      {step.number}
+                    </div>
+
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-1">
+                        {step.title}
+                      </h4>
+
+                      <p className="text-sm text-gray-600 leading-6">
+                        {step.description}
+                      </p>
+                    </div>
+
+                  </div>
+                ))}
+
               </div>
-
-              <h3 className='text-xl font-bold text-gray-900 mb-3'>Backend Developer</h3>
-
-
-              <div className='flex flex-wrap gap-4 text-sm text-gray-500 mb-5'>
-                <span><FontAwesomeIcon icon={faLocationDot} /> Hyderabad</span>
-                <span><FontAwesomeIcon icon={faBriefcase} /> Entry Level</span>
-              </div>
-
-              <div className='border-t border-gray-200 pt-5 flex items-center justify-between gap-3'>
-                <p className='text-lg font-bold text-gray-900'>₹5 - 10 LPA</p>
-                <button className='bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-blue-700 transition'>Apply Now <FontAwesomeIcon icon={faArrowRight} /> </button>
-              </div>
-
             </div>
-
-            <div className='bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition'>
-
-              <div className='flex items-start justify-between mb-5'>
-
-                <div className='flex flex-row gap-3'>
-                  <div className='bg-purple-200 text-purple-700 w-12 h-12 rounded-lg flex items-center justify-center font-bold text-xl'>C</div>
-                  <h4 className='text-gray-500 font-semibold my-auto text-lg'>Creative Studio</h4>
-                </div>
-
-                <span className='bg-blue-100 text-blue-700 text-xs px-3 font-semibold rounded-full '>Remote</span>
-              </div>
-
-              <h3 className='text-xl font-bold text-gray-900 mb-3'>UI/UX Designer</h3>
-
-
-              <div className='flex flex-wrap gap-4 text-sm text-gray-500 mb-5'>
-                <span><FontAwesomeIcon icon={faLocationDot} /> Kochi</span>
-                <span><FontAwesomeIcon icon={faBriefcase} /> Entry Level</span>
-              </div>
-
-              <div className='border-t border-gray-200 pt-5 flex items-center justify-between gap-3'>
-                <p className='text-lg font-bold text-gray-900'>₹3 - 6 LPA</p>
-                <button className='bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-blue-700 transition'>Apply Now <FontAwesomeIcon icon={faArrowRight} /> </button>
-              </div>
-
-            </div> */}
 
           </div>
-
         </div>
       </section>
 
-      {/* ABOUT SECTION */}
-      <section id='about' className='bg-white px-6 py-20'>
-        <div className='max-w-7xl mx-auto'>
 
-          <div className='text-center mb-12'>
-            <p className='text-blue-600 font-semibold mb-3'>WHY CareerConnect?</p>
-            <h2 className='text-3xl font-bold text-gray-900 mb-4'>Your Career, Our Priority</h2>
-            <p className='mx-auto  text-gray-600'>We make your job search simpler, helping you discover opportunities and move forward with confidence.</p>
+
+
+      {/* WHY CAREERCONNECT SECTION */}
+      <section id="about" className="bg-white px-6 py-20">
+        <div className="max-w-7xl mx-auto">
+
+          {/* SECTION HEADING */}
+          <div className="text-center mb-12">
+            <p className="text-blue-600 font-semibold mb-3">
+              WHY CAREERCONNECT?
+            </p>
+
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              Making Recruitment Simpler
+            </h2>
+
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              A platform designed to make job discovery and recruitment
+              more organized, accessible and efficient.
+            </p>
           </div>
 
-          {/* benefit cards */}
-          <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
+          {/* BENEFIT CARDS */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
 
-            <div className=' border border-gray-200 p-6 rounded-xl hover:shadow-lg transition'>
-              <div className='flex items-center justify-center  bg-blue-100 text-blue-600 w-14 h-14 rounded-lg mb-2 '>
-                <FontAwesomeIcon icon={faSearch} className='text-2xl' />
+            {/* CARD 1 */}
+            <div className="border border-gray-200 p-7 rounded-xl hover:shadow-lg hover:border-blue-300 transition">
+
+              <div className="flex items-center justify-center bg-blue-100 text-blue-600 w-14 h-14 rounded-lg mb-5">
+                <FontAwesomeIcon icon={faSearch} className="text-2xl" />
               </div>
-              <h3 className='text-xl font-bold text-gray-900 mb-3'>Easy Job Search</h3>
-              <p className='text-gray-600 leading'>Find job opportunities based on your skills, interests, and career goals.</p>
+
+              <h3 className="text-xl font-bold text-gray-900 mb-3">
+                Easy Job Discovery
+              </h3>
+
+              <p className="text-gray-600 leading-7">
+                Find relevant opportunities with convenient search and
+                filtering options based on your preferences.
+              </p>
+
             </div>
 
-            <div className=' border border-gray-200 p-6 rounded-xl hover:shadow-lg transition'>
-              <div className='flex items-center justify-center  bg-green-100 text-green-600 w-14 h-14 rounded-lg mb-2 '>
-                <FontAwesomeIcon icon={faHandshake} className='text-2xl' />
+            {/* CARD 2 */}
+            <div className="border border-gray-200 p-7 rounded-xl hover:shadow-lg hover:border-blue-300 transition">
+
+              <div className="flex items-center justify-center bg-green-100 text-green-600 w-14 h-14 rounded-lg mb-5">
+                <FontAwesomeIcon icon={faHandshake} className="text-2xl" />
               </div>
-              <h3 className='text-xl font-bold text-gray-900 mb-3'>Trusted opportunities</h3>
-              <p className='text-gray-600 leading'>Explore opportunities across different industries and discover roles suited to you.</p>
+
+              <h3 className="text-xl font-bold text-gray-900 mb-3">
+                Organized Recruitment
+              </h3>
+
+              <p className="text-gray-600 leading-7">
+                Help recruiters manage job postings, review applicants
+                and keep the hiring process organized.
+              </p>
+
             </div>
 
-            <div className=' border border-gray-200 p-6 rounded-xl hover:shadow-lg transition'>
-              <div className='flex items-center justify-center  bg-purple-100 text-purple-600 w-14 h-14 rounded-lg mb-2 '>
-                <FontAwesomeIcon icon={faRocket} className='text-2xl' />
+            {/* CARD 3 */}
+            <div className="border border-gray-200 p-7 rounded-xl hover:shadow-lg hover:border-blue-300 transition">
+
+              <div className="flex items-center justify-center bg-purple-100 text-purple-600 w-14 h-14 rounded-lg mb-5">
+                <FontAwesomeIcon icon={faRocket} className="text-2xl" />
               </div>
-              <h3 className='text-xl font-bold text-gray-900 mb-3'>Career Growth</h3>
-              <p className='text-gray-600 leading'>Take the next step in your professional journey and work towards your ambitions.</p>
+
+              <h3 className="text-xl font-bold text-gray-900 mb-3">
+                Career Opportunities
+              </h3>
+
+              <p className="text-gray-600 leading-7">
+                Connect professionals with potential employers and
+                make the journey from discovery to application simpler.
+              </p>
+
             </div>
 
           </div>
-
-
         </div>
       </section>
 
-      {/* ACTION SECTION */}
-      <section className='px-6 py-16 bg-white'>
-        <div className='max-w-7xl mx-auto bg-blue-700 flex flex-col md:flex-row items-center justify-between gap-10 rounded-2xl px-8  md:px-14 '>
 
-          <div className='max-w-xl text-center md:text-left'>
-            <h2 className='text-blue-100 font-semibold mb-4'>READY TO START YOUR CAREER?</h2>
-            <p className='text-2xl font-bold text-white mb-5'>Create your account and explore job opportunities.</p>
-            <Link to='/register' className='inline-flex items-center gap-2 bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors'>
-              Create Account</Link>
+      {/* FINAL CTA SECTION */}
+      <section className="px-6 py-16 bg-gray-50">
+        <div className="max-w-7xl mx-auto">
+
+          <div className="bg-blue-700 rounded-2xl px-8 py-12 md:px-14 md:py-14">
+
+            {/* HEADING */}
+            <div className="text-center mb-10">
+              <p className="text-blue-200 font-semibold mb-3">
+                GET STARTED WITH CAREERCONNECT
+              </p>
+
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+                Your Next Step Starts Here
+              </h2>
+
+              <p className="text-blue-100 max-w-2xl mx-auto leading-7">
+                Whether you're searching for your next opportunity or
+                looking to hire talented professionals, CareerConnect
+                is here to help.
+              </p>
+            </div>
+
+            {/* CTA CARDS */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+
+              {/* JOB SEEKER */}
+              <div className="bg-white rounded-xl p-7 text-center">
+
+                <h3 className="text-xl font-bold text-gray-900 mb-3">
+                  Looking for a Job?
+                </h3>
+
+                <p className="text-gray-600 text-sm leading-6 mb-6">
+                  Explore opportunities and take the next step
+                  in your career.
+                </p>
+
+                <Link
+                  to="/jobs"
+                  className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+                >
+                  Explore Jobs
+                  <FontAwesomeIcon icon={faArrowRight} />
+                </Link>
+
+              </div>
+
+              {/* RECRUITER */}
+              <div className="bg-white rounded-xl p-7 text-center">
+
+                <h3 className="text-xl font-bold text-gray-900 mb-3">
+                  Looking to Hire?
+                </h3>
+
+                <p className="text-gray-600 text-sm leading-6 mb-6">
+                  Connect with potential candidates and find
+                  the right talent for your team.
+                </p>
+
+                <Link
+                  to="/register?role=recruiter"
+                  className="inline-flex items-center justify-center gap-2 border border-blue-600 text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition"
+                >
+                  Start Hiring
+                  <FontAwesomeIcon icon={faArrowRight} />
+                </Link>
+
+              </div>
+
+            </div>
+
           </div>
-
-          <div className="flex items-center justify-center shrink-0">
-            <img src="/woman-working-with-computer-bright-colorful-vector-illustration-removebg-preview.png" alt="" 
-            className="w-64 h-64 md:w-96 md:h-96 object-contain"/>
-          </div>
-
         </div>
-
       </section>
 
     </>

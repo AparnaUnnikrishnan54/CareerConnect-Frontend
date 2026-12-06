@@ -15,7 +15,7 @@ function ApplicationSuccess() {
             <h1 className='text-2xl font-bold text-gray-900 my-3'>Application Submitted!</h1>
             <p className='text-gray-600 text-sm mb-8'>Congratulations! Your application has been successfully submitted.</p>
 
-            <Link to='/jobs' className='bg-blue-600 text-white font-semibold text-sm py-3 px-6 rounded-lg hover:bg-blue-800 transition'>Explore More Jobs</Link>
+            <Link to='/user-dashboard' className='bg-blue-600 text-white font-semibold text-sm py-3 px-6 rounded-lg hover:bg-blue-800 transition'>Explore More Jobs</Link>
             <p className='mt-10 text-sm text-gray-500'>Thank you for choosing CareerConnect!</p>
         </div>
     </div>

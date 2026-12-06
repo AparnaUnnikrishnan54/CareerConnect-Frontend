@@ -1,197 +1,144 @@
 import React from 'react'
-import ApplicationForm from '../components/ApplicationForm'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Link, useParams } from 'react-router-dom'
-import { faArrowLeft, faBriefcase, faCheckCircle, faIndianRupeeSign, faLocationDot } from '@fortawesome/free-solid-svg-icons'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
+import { useState } from 'react'
+import { useEffect } from 'react'
+
+
+import JobDescription from '../components/JobDescription'
+import { getJobByIdAPI } from '../api/allApi/jobAPI'
 
 
 function JobDetails() {
-  const {id}=useParams()
-  const jobs = [
-    {
-      id: 1,
-      title: 'Frontend Developer',
-      company: 'Tech Solutions',
-      location: 'Bengaluru',
-      type: 'Full-time',
-      experience: 'Entry Level',
-      salary: '₹4 - 8 LPA',
-      skills: ['React', 'JavaScript', 'HTML', 'CSS'],
-      description:
-        'We are looking for a motivated Frontend Developer to build responsive and user-friendly web applications using modern web technologies.',
-      responsibilities: [
-        'Develop responsive web pages using React.',
-        'Create reusable and maintainable UI components.',
-        'Collaborate with designers and backend developers.',
-        'Test and improve application performance.'
-      ],
-      requirements: [
-        'Knowledge of HTML, CSS and JavaScript.',
-        'Basic understanding of React.',
-        'Understanding of responsive web design.',
-        'Good communication and problem-solving skills.'
-      ]
-    },
-    {
-      id: 2,
-      title: 'Backend Developer',
-      company: 'Innovate Labs',
-      location: 'Hyderabad',
-      type: 'Full-time',
-      experience: 'Entry Level',
-      salary: '₹5 - 10 LPA',
-      skills: ['Node.js', 'Express', 'MongoDB', 'REST API'],
-      description:
-        'We are looking for a Backend Developer to help build reliable server-side applications and APIs.',
-      responsibilities: [
-        'Develop and maintain REST APIs.',
-        'Work with databases to manage application data.',
-        'Write clean and maintainable server-side code.',
-        'Collaborate with frontend developers.'
-      ],
-      requirements: [
-        'Basic knowledge of JavaScript and Node.js.',
-        'Understanding of databases.',
-        'Familiarity with REST APIs.',
-        'Willingness to learn new technologies.'
-      ]
-    },
-    {
-      id: 3,
-      title: 'UI/UX Designer',
-      company: 'Creative Studio',
-      location: 'Kochi',
-      type: 'Remote',
-      experience: 'Entry Level',
-      salary: '₹3 - 6 LPA',
-      skills: ['Figma', 'Wireframing', 'Prototyping', 'UI Design'],
-      description:
-        'We are looking for a creative designer to create simple, accessible and user-friendly digital experiences.',
-      responsibilities: [
-        'Design wireframes and user interfaces.',
-        'Create prototypes for web applications.',
-        'Collaborate with developers and stakeholders.',
-        'Improve designs using user feedback.'
-      ],
-      requirements: [
-        'Basic understanding of UI/UX principles.',
-        'Familiarity with Figma or similar tools.',
-        'Knowledge of responsive design.',
-        'Creative thinking and attention to detail.'
-      ]
-    }
-  ]
-  const job=jobs.find((item)=>item.id==Number(id))
+  const { id } = useParams()
 
-  // job not found
-  if(!job){
-    return(
-      <div className='min-h-screen bg-white flex flex-col items-center justify-center px-4'>
-        <h1 className='text-red-600 font-semibold text-2xl'>Job Not Found</h1>
-        <Link to='/jobs' className='text-blue-600 hover:text-blue-800 p-5'>Browse Jobs</Link>
+  const [job, setJob] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+
+  const navigate = useNavigate()
+
+  const handleApplyNow = () => {
+    const token = sessionStorage.getItem('token')
+    const user = JSON.parse(sessionStorage.getItem('user') || 'null')
+
+    console.log('Token exists:', !!token)
+    console.log('User:', user)
+    console.log('User role:', user?.role)
+
+    if (!token || !user || user.role !== 'jobSeeker') {
+
+      navigate('/login', {
+        state: {
+          from: `/user-dashboard/jobs/${job._id}`
+        }
+      })
+      return
+    }
+
+    navigate(`/user-dashboard/${job._id}/apply`)
+  }
+
+  //fetch selected job details
+  useEffect(() => {
+    const fetchJoDetails = async () => {
+      try {
+        setLoading(true)
+        setError('')
+        const response = await getJobByIdAPI(id)
+        setJob(response.data.job)
+      } catch (err) {
+        console.log('Error fetching job details:', err)
+        setJob(null)
+        setError(err.response?.data?.message || 'Unable to fetch job details.')
+
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchJoDetails()
+  }, [id])
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-gray-500">Loading job details...</p>
       </div>
     )
   }
-  
+  // Job not found
+  if (!job) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center px-4">
+
+        <h1 className="text-red-600 font-semibold text-2xl">Job Not Found</h1>
+        <p className="text-gray-500 text-sm mt-2">{error || 'This job may have been removed or is no longer available.'}</p>
+
+        <Link to="/jobs" className="text-blue-600 hover:text-blue-800 p-5">
+          Browse Jobs
+        </Link>
+
+      </div>
+    )
+  }
   return (
     <div className='min-h-screen bg-gray-50'>
       <div className='px-4 mx-auto py-8'>
 
         {/* 1.back link */}
-        <Link to='/jobs' className='text-blue-600 text-sm hover:text-blue-800'> 
-        <FontAwesomeIcon icon={faArrowLeft}/> Back to Jobs</Link>
+        <Link
+  to={sessionStorage.getItem('token') && JSON.parse(sessionStorage.getItem('user') || 'null')?.role === 'jobSeeker'
+    ? '/user-dashboard'
+    : '/jobs'}
+  className='text-blue-600 text-sm hover:text-blue-800'
+>
+  <FontAwesomeIcon icon={faArrowLeft} /> Back
+</Link>
 
-        {/* 2.job header card */}
-        <div className='bg-white border border-gray-200 rounded-xl p-6 mb-6 mt-3'>
-         
-          <div className='flex items-start gap-4'>
-            <div className='w-14 h-14 shrink-0 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl font-bold'>{job.company.charAt(0)}</div>
-            <div>
-              <p className='text-md text-blue-600 mb-1'>{job.company}</p>
-              <h1 className='text-2xl font-bold text-gray-900'>{job.title}</h1>
-              <p className='text-sm text-gray-500 mt-2'>{job.experience}</p>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
 
-          <div className='flex flex-wrap gap-5 my-4 text-sm text-gray-600'>
-            <span className='flex items-center gap-2'>
-              <FontAwesomeIcon icon={faLocationDot} className='text-blue-600'/>{job.location}
-            </span>
-            <span className='flex items-center gap-2'>
-              <FontAwesomeIcon icon={faBriefcase} className='text-blue-600'/>{job.type}
-            </span>
-            <span className='flex items-center gap-2'>
-              <FontAwesomeIcon icon={faIndianRupeeSign} className='text-blue-600'/>{job.salary}
-            </span>
-          </div>
-
-          <div className='flex flex-wrap gap-3 mt-2'>
-            {job.skills.map((skill)=>(
-              <span key={skill} className='bg-blue-100 text-blue-700 text-xs p-2 rounded-md '>{skill}</span>
-            ))}
-          </div>
-        </div>
-        {/* 3.job description + application form */}
-        <div className='grid grid-cols-1 lg:grid-cols-2 gap-8'>
-          {/* left:job details */}
-          <div className='bg-white border border-gray-200 rounded-xl p-6 space-y-8'>
-            {/* about job */}
-            <section>
-              <h2 className='text-gray-900 text-lg font-bold mb-3'>About the Role</h2>
-              <p className='text-sm text-gray-700'>{job.description}</p>
-            </section>
-            {/* key responsibilities */}
-            <section>
-              <h2 className='text-lg font-bold text-gray-900 mb-3'>Key Responsibilities</h2>
-              <ul className='space-y-3'>
-                {job.responsibilities.map((item)=>(
-                  <li className='flex item-start gap-3 text-sm text-gray-700'> 
-                    <FontAwesomeIcon icon={faCheckCircle} className='text-blue-600 mt-1'/>
-                    <span>{item}</span> 
-                  </li>
-                ))}
-              </ul>
-            </section>
-            {/* requirements */}
-            <section>
-              <h2 className='text-lg font-bold text-gray-900 mb-3'>Requirements</h2>
-              <ul className='space-y-3'>
-                {job.requirements.map((item)=>(
-                  <li className='flex item-start gap-3 text-sm text-gray-700'> 
-                    <FontAwesomeIcon icon={faCheckCircle} className='text-blue-600 mt-1'/>
-                    <span>{item}</span> 
-                  </li>
-                ))}
-              </ul>
-            </section>
-            {/* job overview */}
-            <section>
-              <h1 className='text-xl font-bold text-gray-900 mb-3'>Job Overview</h1>
-              <div className='grid grid-cols-2 gap-6'>
-                <div className='bg-gray-100 rounded-xl mb-2 p-3'>
-                  <p className='text-xs text-gray-500 mb-1'>Job Type</p>
-                  <p className='text-sm text-gray-900 font-semibold '>{job.type}</p>
-                </div>
-                <div className='bg-gray-100 rounded-xl mb-2 p-3'>
-                  <p className='text-xs text-gray-500 mb-1'>Experience</p>
-                  <p className='text-sm text-gray-900 font-semibold '>{job.experience}</p>
-                </div>
-                <div className='bg-gray-100 rounded-xl mb-2 p-3'>
-                  <p className='text-xs text-gray-500 mb-1'>Salary</p>
-                  <p className='text-sm text-gray-900 font-semibold '>{job.salary}</p>
-                </div>
-                <div className='bg-gray-100 rounded-xl mb-2 p-3'>
-                  <p className='text-xs text-gray-500 mb-1'>Location</p>
-                  <p className='text-sm text-gray-900 font-semibold '>{job.location}</p>
-                </div>
-              </div>
-            </section>
-          </div>
-          {/* right:application form */}
+          {/* Job description */}
           <div>
-            <ApplicationForm />
+            <JobDescription job={job} />
           </div>
+
+          {/* Apply Now card */}
+          <aside className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm lg:sticky lg:top-24">
+
+            <h2 className="text-xl font-semibold text-gray-900">
+              Interested in this role?
+            </h2>
+
+            <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+              Take the next step in your career. Submit your application
+              and let the recruiter know you're interested.
+            </p>
+
+            <button
+              type="button"
+              onClick={handleApplyNow}
+              className="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 rounded-lg transition duration-200"
+            >
+              Apply Now
+            </button>
+
+            <div className="border-t border-gray-100 mt-5 pt-4">
+              <p className="text-sm text-gray-500">
+                <span className="font-medium text-gray-700">
+                  Before applying:
+                </span>
+                {' '}Make sure your resume is uploaded to your profile.
+              </p>
+            </div>
+
+          </aside>
+
         </div>
+
       </div>
     </div>
   )
