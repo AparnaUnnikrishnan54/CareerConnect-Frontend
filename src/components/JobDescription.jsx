@@ -41,7 +41,7 @@ function JobDescription({ job }) {
 const companyLogo = logoPath
     ? logoPath.startsWith('http')
         ? logoPath
-        : `http://localhost:3000${logoPath}`
+        : `${import.meta.env.VITE_API_URL}${logoPath}`
     : null
 
   const skills = job.skills || job.requiredSkills || []

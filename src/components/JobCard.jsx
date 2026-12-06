@@ -33,7 +33,7 @@ function JobCard({ job, isSaved = false, onSaveToggle, saving = false ,dashboard
 const companyLogo = logoPath
     ? logoPath.startsWith('http')
         ? logoPath
-        : `http://localhost:3000${logoPath}`
+        : `${import.meta.env.VITE_API_URL}${logoPath}`
     : null
 
   const formatSalary = () => {

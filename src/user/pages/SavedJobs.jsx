@@ -137,7 +137,7 @@ function SavedJobs() {
                           src={
                             job.postedBy.companyLogo.startsWith('http')
                               ? job.postedBy.companyLogo
-                              : `http://localhost:3000${job.postedBy.companyLogo}`
+                              : `${import.meta.env.VITE_API_URL}${job.postedBy.companyLogo}`
                           }
                           alt={`${job.companyName} logo`}
                           className="w-full h-full object-contain"

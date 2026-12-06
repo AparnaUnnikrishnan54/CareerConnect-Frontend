@@ -143,7 +143,7 @@ function MyProfile() {
 
     return image.startsWith('http')
       ? image
-      : `http://localhost:3000${image}`
+      : `${import.meta.env.VITE_API_URL}${image}`
   }
 
   // Select profile image
@@ -232,7 +232,7 @@ function MyProfile() {
     if (!user?.resume) return
 
     window.open(
-      `http://localhost:3000${user.resume}`,
+      `${import.meta.env.VITE_API_URL}${user.resume}`,
       '_blank',
       'noopener,noreferrer'
     )

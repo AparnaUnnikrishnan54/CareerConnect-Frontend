@@ -17,7 +17,7 @@ function UserHeader() {
 
         return image.startsWith('http')
             ? image
-            : `http://localhost:3000${image}`
+            : `${import.meta.env.VITE_API_URL}${image}`
     }
 
     return (

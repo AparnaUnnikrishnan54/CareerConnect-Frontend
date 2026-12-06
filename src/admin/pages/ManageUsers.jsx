@@ -344,7 +344,7 @@ function ManageUsers() {
                   {selectedUser.profileImage ? (
 
                     <img
-                      src={`http://localhost:3000${selectedUser.profileImage}`}
+                      src={`${import.meta.env.VITE_API_URL}${selectedUser.profileImage}`}
                       alt={selectedUser.username}
                       className="w-full h-full object-cover"
                     />

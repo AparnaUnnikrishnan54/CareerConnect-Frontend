@@ -165,7 +165,7 @@ function CompanyProfile() {
 
     if (path.startsWith('http')) return path
 
-    return `http://localhost:3000${path}`
+    return `${import.meta.env.VITE_API_URL}${path}`
   }
 
   const handleRemoveLogo = async () => {
