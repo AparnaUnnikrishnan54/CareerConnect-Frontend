@@ -108,7 +108,7 @@ const getLogoURL = (path) => {
             <img
                 src={getLogoURL(profile.companyLogo)}
                 alt="Company Logo"
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
             />
         ) : (
             profile.companyName

@@ -22,6 +22,7 @@ import {
 } from '../../api/allApi/interviewAPI'
 
 import { toast } from 'react-toastify'
+import { useSearchParams } from 'react-router-dom'
 
 function RecruiterInterviews() {
 
@@ -42,7 +43,9 @@ function RecruiterInterviews() {
 
   const [saving, setSaving] = useState(false)
 
-  
+  const [searchParams] = useSearchParams()
+  const interviewIdFromURL = searchParams.get('interviewId')
+
 
   // Fetch recruiter interviews
   const fetchInterviews = async () => {
@@ -67,6 +70,24 @@ function RecruiterInterviews() {
   useEffect(() => {
     fetchInterviews()
   }, [])
+
+
+  // Scroll to the interview opened from a notification
+  useEffect(() => {
+    if (!interviewIdFromURL || interviews.length === 0) return
+
+    const targetInterview = interviews.find(
+      interview => interview._id === interviewIdFromURL
+    )
+
+    if (targetInterview) {
+      document.getElementById(`interview-${interviewIdFromURL}`)
+        ?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        })
+    }
+  }, [interviews, interviewIdFromURL])
 
   // Filter interviews based on status
   const filteredInterviews = interviews.filter(interview => {
@@ -266,11 +287,10 @@ function RecruiterInterviews() {
           <button
             key={status}
             onClick={() => setFilter(status)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
-              filter === status
-                ? 'bg-blue-600 text-white'
-                : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
-            }`}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${filter === status
+              ? 'bg-blue-600 text-white'
+              : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+              }`}
           >
             {status}
             <span className='ml-2'>
@@ -320,7 +340,14 @@ function RecruiterInterviews() {
 
               <tbody className='divide-y divide-gray-100'>
                 {filteredInterviews.map(interview => (
-                  <tr key={interview._id} className='hover:bg-gray-50'>
+                  <tr
+                    key={interview._id}
+                    id={`interview-${interview._id}`}
+                    className={`transition-colors ${interview._id === interviewIdFromURL
+                      ? 'bg-blue-50'
+                      : 'hover:bg-gray-50'
+                      }`}
+                  >
 
                     <td className='px-5 py-4'>
                       <p className='font-medium text-gray-800'>
@@ -360,24 +387,26 @@ function RecruiterInterviews() {
                     </td>
 
                     <td className="px-6 py-4">
-    {(() => {
-        const confirmationStatus = interview.confirmationStatus || 'Pending'
+                      {(() => {
+                        const confirmationStatus = interview.confirmationStatus || 'Pending'
 
-        return (
-            <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                confirmationStatus === 'Accepted'
-                    ? 'bg-green-100 text-green-700'
-                    : confirmationStatus === 'Declined'
-                    ? 'bg-red-100 text-red-700'
-                    : 'bg-yellow-100 text-yellow-700'
-            }`}>
-                {confirmationStatus === 'Pending'
-                    ? 'Awaiting Response'
-                    : confirmationStatus}
-            </span>
-        )
-    })()}
-</td>
+                        return (
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${confirmationStatus === 'Accepted'
+                              ? 'bg-green-100 text-green-700'
+                              : confirmationStatus === 'Declined'
+                                ? 'bg-red-100 text-red-700'
+                                : 'bg-yellow-100 text-yellow-700'
+                            } ${interview._id === interviewIdFromURL
+                              ? 'ring-2 ring-blue-500 ring-offset-2'
+                              : ''
+                            }`}>
+                            {confirmationStatus === 'Pending'
+                              ? 'Awaiting Response'
+                              : confirmationStatus}
+                          </span>
+                        )
+                      })()}
+                    </td>
 
                     <td className='px-5 py-4'>
                       <div className='flex items-center gap-2'>

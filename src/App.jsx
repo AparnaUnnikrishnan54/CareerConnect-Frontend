@@ -36,6 +36,9 @@ import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import ContactAdmin from './pages/ContactAdmin'
 import ProtectedRoute from './components/ProtectedRoute'
+import Notifications from './user/pages/Notifications'
+import RecruiterNotifications from './recruiter/pages/RecruiterNotifications'
+import InterviewPrep from './user/pages/InterviewPrep'
 
 
 function NotFound() {
@@ -78,6 +81,8 @@ function App() {
           <Route path='interviews' element={<UserInterviews/>}/>
           <Route path='contact' element={<ContactAdmin/>}/>
           <Route path='change-password' element={<ChangePassword/>}/>
+          <Route path='notification' element={<Notifications/>}/>
+          <Route path='ai-interview-preparation' element={<InterviewPrep/>}/>
         </Route>
         </Route>
 
@@ -94,6 +99,7 @@ function App() {
           <Route path='interview' element={<RecruiterInterviews/>}/>
           <Route path='contact' element={<ContactAdmin/>}/>
           <Route path='change-password' element={<ChangePassword/>}/>
+          <Route path='notifications' element={<RecruiterNotifications/>}/>
         </Route>
         </Route>
 

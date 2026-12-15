@@ -13,20 +13,32 @@ import {
   faPen,
   faCheck,
   faXmark,
-  faExternalLinkAlt
+  faExternalLinkAlt,faArrowLeft
 } from '@fortawesome/free-solid-svg-icons'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useUserProfile } from '../../context/UserProfileContext'
+import { useNavigate } from 'react-router-dom'
 
-function MyProfile() {
+
+
+function Profile() {
 
   const [user, setUser] = useState(null)
   const [formData, setFormData] = useState({
     username: '',
     phone: '',
-    bio: ''
-  })
+    bio: '',
+    location: '',
+    skills: [],
+    experienceLevel: '',
+    preferredJobRole: '',
+    education: {
+        degree: '',
+        institution: '',
+        graduationYear: ''
+    }
+})
 
   const [isEditing, setIsEditing] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -40,7 +52,10 @@ function MyProfile() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
+  const [skillsInput, setSkillsInput] = useState('')
+
   const { setProfile } = useUserProfile()
+  const navigate=useNavigate()
 
   // Fetch profile
   const fetchProfile = async () => {
@@ -57,10 +72,20 @@ function MyProfile() {
         profileImage: profile.profileImage || ''
       })
       setFormData({
-        username: profile.username || '',
-        phone: profile.phone || '',
-        bio: profile.bio || ''
-      })
+    username: profile.username || '',
+    phone: profile.phone || '',
+    bio: profile.bio || '',
+    location: profile.location || '',
+    skills: profile.skills || [],
+    experienceLevel: profile.experienceLevel || '',
+    preferredJobRole: profile.preferredJobRole || '',
+    education: {
+        degree: profile.education?.degree || '',
+        institution: profile.education?.institution || '',
+        graduationYear: profile.education?.graduationYear || ''
+    }
+})
+setSkillsInput((profile.skills || []).join(', '))
 
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to fetch profile')
@@ -92,8 +117,16 @@ function MyProfile() {
       setError('')
       setMessage('')
 
+      const updatedData = {
+    ...formData,
+    skills: skillsInput
+        .split(',')
+        .map(skill => skill.trim())
+        .filter(Boolean)
+}
+
       // 1. Update personal information
-      await updateMyProfileAPI(formData)
+      await updateMyProfileAPI(updatedData)
 
       // 2. Upload profile picture only if a new image was selected
       if (selectedImage) {
@@ -107,8 +140,12 @@ function MyProfile() {
       await fetchProfile()
 
       // 4. Clear selected image and exit editing mode
-      setSelectedImage(null)
-      setImagePreview(null)
+      if (imagePreview) {
+    URL.revokeObjectURL(imagePreview)
+}
+
+setSelectedImage(null)
+setImagePreview(null)
       setIsEditing(false)
 
       setMessage('Profile updated successfully')
@@ -125,14 +162,25 @@ function MyProfile() {
   // Cancel editing and restore original values
   const handleCancel = () => {
     setFormData({
-      username: user.username || '',
-      phone: user.phone || '',
-      bio: user.bio || ''
-    })
-
+    username: user.username || '',
+    phone: user.phone || '',
+    bio: user.bio || '',
+    location: user.location || '',
+    skills: user.skills || [],
+    experienceLevel: user.experienceLevel || '',
+    preferredJobRole: user.preferredJobRole || '',
+    education: {
+        degree: user.education?.degree || '',
+        institution: user.education?.institution || '',
+        graduationYear: user.education?.graduationYear || ''
+    }
+})
+if (imagePreview) {
+  URL.revokeObjectURL(imagePreview)
+}
     setSelectedImage(null)
     setImagePreview(null)
-
+setSkillsInput((user.skills || []).join(', '))
     setIsEditing(false)
     setError('')
     setMessage('')
@@ -169,10 +217,28 @@ function MyProfile() {
       return
     }
 
-    setSelectedImage(file)
-    setImagePreview(URL.createObjectURL(file))
-  }
+    if (imagePreview) {
+  URL.revokeObjectURL(imagePreview)
+}
 
+setSelectedImage(file)
+setImagePreview(URL.createObjectURL(file))
+  }
+const handleSkillChange = (e) => {
+    setSkillsInput(e.target.value)
+}
+
+const handleEducationChange = (e) => {
+    const { name, value } = e.target
+
+    setFormData(prev => ({
+        ...prev,
+        education: {
+            ...prev.education,
+            [name]: value
+        }
+    }))
+}
   // Select resume
   const handleResumeChange = (e) => {
     const file = e.target.files[0]
@@ -238,6 +304,36 @@ function MyProfile() {
     )
   }
 
+//profile completion calculation
+const calculateProfileCompletion=()=>{
+  if (!user) return { percentage: 0, missingFields: [] }
+  const fields = [
+        { label: 'Full Name', weight: 10, completed: !!user.username?.trim() },
+        { label: 'Phone Number', weight: 10, completed: !!user.phone?.trim() },
+        { label: 'Location', weight: 10, completed: !!user.location?.trim() },
+        { label: 'Professional Bio', weight: 10, completed: !!user.bio?.trim() },
+        { label: 'Profile Picture', weight: 5, completed: !!user.profileImage },
+        { label: 'Skills', weight: 15, completed: Array.isArray(user.skills) && user.skills.length > 0},
+        { label: 'Experience Level', weight: 10, completed: !!user.experienceLevel },
+        { label: 'Preferred Job Role', weight: 5, completed: !!user.preferredJobRole?.trim() },
+        {label: 'Education Details',weight: 15,
+            completed: !!(
+                user.education?.degree?.trim() &&
+                user.education?.institution?.trim() &&
+                Number(user.education?.graduationYear) > 0
+            )
+        },
+        { label: 'Resume', weight: 10, completed: !!user.resume }
+    ]
+
+    const percentage=fields.filter(field=>field.completed).reduce((total,field)=>total+field.weight,0)
+    const missingFields=fields.filter(field=>!field.completed).map(field=>field.label)
+    return {percentage,missingFields}
+}
+const { percentage, missingFields } = calculateProfileCompletion()
+
+
+
   if (loading) {
     return (
       <div className="p-6 text-gray-500">
@@ -249,12 +345,77 @@ function MyProfile() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
 
+{/* back link */}
+<button
+  type="button"
+  onClick={() => navigate(-1)}
+  className="text-sm text-blue-600 hover:underline"
+>
+  <FontAwesomeIcon icon={faArrowLeft}/> Back 
+</button>
+
       {/* Page heading */}
       <div>
         <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 mt-2">
           My Profile
         </h1>
       </div>
+
+
+{/* Profile Completion */}
+<div className="bg-white border border-gray-200 rounded-xl p-5 md:p-6">
+
+    <div className="flex justify-between items-center mb-3">
+        <div>
+            <h2 className="text-lg font-semibold text-gray-900">
+                Profile Completion
+            </h2>
+            <p className="text-sm text-gray-500 mt-1">
+                Complete your profile to help recruiters know you better.
+            </p>
+        </div>
+
+        <span className="text-2xl font-bold text-blue-600">
+            {percentage}%
+        </span>
+    </div>
+
+    {/* Progress Bar */}
+    <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+        <div
+            className="bg-blue-600 h-3 rounded-full transition-all duration-500"
+            style={{ width: `${percentage}%` }}
+        />
+    </div>
+
+    {/* Completion Message */}
+    <div className="mt-4">
+        {percentage === 100 ? (
+            <p className="text-sm text-green-600 font-medium">
+                Your profile is complete!
+            </p>
+        ) : (
+            <>
+                <p className="text-sm font-medium text-gray-800 mb-2">
+                    Complete these details to improve your profile:
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                    {missingFields.map(field => (
+                        <span
+                            key={field}
+                            className="bg-blue-50 text-blue-700 text-xs px-3 py-1.5 rounded-full"
+                        >
+                            + {field}
+                        </span>
+                    ))}
+                </div>
+            </>
+        )}
+    </div>
+
+</div>
+
 
       {/* Messages */}
       {error && (
@@ -269,17 +430,18 @@ function MyProfile() {
         </div>
       )}
 
-      {/* Personal information */}
+      
       <div className=" border border-gray-200 rounded-xl bg-white p-5 md:p-6 ">
-
+        {/* Personal information */}
         <div className="flex items-center justify-between mb-6">
-          {/* Profile Picture */}
+          
           <div className="bg-white max-w-3xl">
 
             <h2 className="text-lg font-semibold text-gray-900 mb-5">
               Personal Information
             </h2>
 
+{/* Profile Picture */}
             <div className="flex flex-col sm:flex-row items-center gap-5">
 
               {/* Image Preview */}
@@ -332,6 +494,9 @@ function MyProfile() {
             </div>
           </div>
 
+
+
+{/* edit button */}
           {!isEditing && (
             <button
               type="button"
@@ -340,10 +505,10 @@ function MyProfile() {
                 setMessage('')
                 setError('')
               }}
-              className="text-blue-600 hover:text-blue-700 font-medium text-sm flex items-center gap-2"
+              className="text-black hover:text-blue-700 font-semibold text-sm flex items-center gap-2"
             >
               <FontAwesomeIcon icon={faPen} />
-              Edit Profile
+              Edit 
             </button>
           )}
         </div>
@@ -402,7 +567,23 @@ function MyProfile() {
             />
           </div>
 
-          {/* Bio */}
+          {/* Location */}
+    <div>
+        <label className="block text-sm font-medium text-gray-800 mb-2">
+            Location
+        </label>
+        <input
+            type="text"
+            name="location"
+            value={formData.location}
+            onChange={handleChange}
+            disabled={!isEditing}
+            placeholder="e.g. Kozhikode, Kerala"
+            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 disabled:bg-gray-50"
+        />
+    </div>
+
+    {/* Bio */}
           <div>
             <label className="block text-sm font-medium text-gray-800 mb-2">
               Professional Bio
@@ -419,6 +600,127 @@ function MyProfile() {
               className="w-full border border-gray-200 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500 resize-none"
             />
           </div>
+
+    {/* Professional Information */}
+<div className="border-t border-gray-100 pt-5 space-y-5">
+
+    <h2 className="text-lg font-semibold text-gray-900">
+        Professional Information
+    </h2>
+
+    {/* Skills */}
+    <div>
+        <label className="block text-sm font-medium text-gray-800 mb-2">
+            Skills
+        </label>
+        <input
+            type="text"
+            value={skillsInput}
+            onChange={handleSkillChange}
+            disabled={!isEditing}
+            placeholder="React, JavaScript, Node.js"
+            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 disabled:bg-gray-50"
+        />
+        <p className="text-xs text-gray-400 mt-1">
+            Enter skills separated by commas.
+        </p>
+    </div>
+
+    {/* Experience Level */}
+    <div>
+        <label className="block text-sm font-medium text-gray-800 mb-2">
+            Experience Level
+        </label>
+        <select
+            name="experienceLevel"
+            value={formData.experienceLevel}
+            onChange={handleChange}
+            disabled={!isEditing}
+            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 disabled:bg-gray-50"
+        >
+            <option value="">Select experience level</option>
+            <option value="Fresher">Fresher</option>
+            <option value="Less than 1 year">Less than 1 year</option>
+            <option value="1-3 years">1-3 years</option>
+            <option value="3-5 years">3-5 years</option>
+            <option value="5+ years">5+ years</option>
+        </select>
+    </div>
+
+    {/* Preferred Job Role */}
+    <div>
+        <label className="block text-sm font-medium text-gray-800 mb-2">
+            Preferred Job Role
+        </label>
+        <input
+            type="text"
+            name="preferredJobRole"
+            value={formData.preferredJobRole}
+            onChange={handleChange}
+            disabled={!isEditing}
+            placeholder="e.g. Software Engineer"
+            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 disabled:bg-gray-50"
+        />
+    </div>
+
+</div>
+
+{/* Education */}
+<div className="border-t border-gray-100 pt-5 space-y-5">
+
+    <h2 className="text-lg font-semibold text-gray-900">
+        Education
+    </h2>
+
+    <div>
+        <label className="block text-sm font-medium text-gray-800 mb-2">
+            Degree / Qualification
+        </label>
+        <input
+            type="text"
+            name="degree"
+            value={formData.education.degree}
+            onChange={handleEducationChange}
+            disabled={!isEditing}
+            placeholder="e.g. B.Tech Computer Science"
+            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 disabled:bg-gray-50"
+        />
+    </div>
+
+    <div>
+        <label className="block text-sm font-medium text-gray-800 mb-2">
+            Institution
+        </label>
+        <input
+            type="text"
+            name="institution"
+            value={formData.education.institution}
+            onChange={handleEducationChange}
+            disabled={!isEditing}
+            placeholder="Enter college or university"
+            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 disabled:bg-gray-50"
+        />
+    </div>
+
+    <div>
+        <label className="block text-sm font-medium text-gray-800 mb-2">
+            Graduation Year
+        </label>
+        <input
+            type="number"
+            name="graduationYear"
+            value={formData.education.graduationYear}
+            onChange={handleEducationChange}
+            disabled={!isEditing}
+            placeholder="e.g. 2026"
+            min="1950"
+            max={new Date().getFullYear() + 10}
+            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 disabled:bg-gray-50"
+        />
+    </div>
+
+</div>
+
 
           {/* Save and Cancel */}
           {isEditing && (
@@ -446,10 +748,9 @@ function MyProfile() {
           )}
 
         </form>
-      </div>
 
-      {/* Resume section */}
-      <div className=" border border-gray-200 rounded-xl bg-white p-5 md:p-6 mb-4">
+        {/* Resume section */}
+      <div className=" border border-gray-200 rounded-xl bg-white p-5 md:p-6 mb-4 mt-10">
 
         <h2 className="text-lg font-semibold text-gray-900">
           Resume
@@ -540,8 +841,10 @@ function MyProfile() {
 
       </div>
 
+      
+      </div>
     </div>
   )
 }
 
-export default MyProfile
+export default Profile

@@ -61,7 +61,7 @@ const companyLogo = logoPath
               <img
                 src={companyLogo}
                 alt={`${job.companyName} logo`}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
               />
             ) : (
               <span className="text-2xl font-bold text-blue-600">

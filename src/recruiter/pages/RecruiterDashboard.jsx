@@ -56,7 +56,7 @@ function RecruiterDashboard() {
 
   const activeJobs = jobs.filter(job =>
     job.isActive &&
-    job.moderationStatus === 'approved' &&
+    job.moderationStatus === 'published' &&
     new Date(job.applicationDeadline) >= now
   )
 
@@ -65,8 +65,8 @@ function RecruiterDashboard() {
     0
   )
 
-  const pendingJobs = jobs.filter(
-    job => job.moderationStatus === 'pending'
+  const closedJobs = jobs.filter(
+    job => !job.isActive
   ).length
 
   const stats = [
@@ -92,11 +92,11 @@ function RecruiterDashboard() {
       iconBg: 'bg-blue-50'
     },
     {
-      title: 'Pending Approval',
-      value: pendingJobs,
+      title: 'Closed Jobs',
+      value: closedJobs,
       icon: faBriefcase,
-      iconColor: 'text-orange-600',
-      iconBg: 'bg-orange-50'
+      iconColor: 'text-gray-600',
+      iconBg: 'bg-gray-100'
     }
   ]
 

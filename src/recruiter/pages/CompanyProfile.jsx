@@ -230,7 +230,7 @@ function CompanyProfile() {
                         : getLogoURL(logoPreview)
                     }
                     alt="Company logo"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full rounded-xl bg-blue-100 text-4xl  text-blue-700 flex items-center justify-center font-bold">

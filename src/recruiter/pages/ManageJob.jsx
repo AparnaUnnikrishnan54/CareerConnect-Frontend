@@ -4,8 +4,11 @@ import { useNavigate, useParams } from 'react-router-dom'
 import {
   createJobAPI,
   updateJobAPI,
-  getMyRecruiterJobByIdAPI
+  getMyRecruiterJobByIdAPI,
+  generateJobDescriptionAPI
 } from '../../api/allApi/jobAPI'
+
+
 
 function ManageJob() {
   const { id } = useParams()
@@ -15,6 +18,10 @@ function ManageJob() {
 
   const [loading, setLoading] = useState(isEditing)
   const [error, setError] = useState('')
+
+  const [generating, setGenerating] = useState(false)
+
+
   const [formData, setFormData] = useState({
     title: '',
     location: '',
@@ -75,6 +82,67 @@ function ManageJob() {
       ...formData,
       [name]: value
     })
+  }
+
+  // Generate job description using AI
+  const handleGenerateDescription = async () => {
+    setError('')
+
+    // Check whether the required details are entered
+    if (
+      !formData.title.trim() ||
+      !formData.location.trim() ||
+      !formData.jobType ||
+      !formData.workMode ||
+      !formData.experienceLevel ||
+      !formData.skills.trim()
+    ) {
+      setError('Please enter Job Title, Location, Job Type, Work Mode, Experience Level and Required Skills before generating.')
+      return
+    }
+
+    try {
+      setGenerating(true)
+
+      const jobDetails = {
+        title: formData.title,
+        location: formData.location,
+        jobType: formData.jobType,
+        workMode: formData.workMode,
+        experienceLevel: formData.experienceLevel,
+        skills: formData.skills
+          .split(',')
+          .map(skill => skill.trim())
+          .filter(Boolean)
+      }
+
+      const response = await generateJobDescriptionAPI(jobDetails)
+
+      const result = response.data || response
+      const generated = result.generatedContent
+
+      if (!generated) {
+        throw new Error('AI did not return generated content.')
+      }
+
+      setFormData(prev => ({
+        ...prev,
+        description: generated.description || prev.description,
+        responsibilities: generated.responsibilities?.join('\n') || prev.responsibilities,
+        requirements: generated.requirements?.join('\n') || prev.requirements
+      }))
+
+    } catch (error) {
+      console.error('AI generation error:', error)
+
+      setError(
+        error.response?.data?.message ||
+        error.message ||
+        'Unable to generate job description. Please try again.'
+      )
+    } finally {
+      setGenerating(false)
+    }
   }
 
   // Submit job form
@@ -308,6 +376,42 @@ function ManageJob() {
             />
           </div>
 
+          {/* AI Job Description Generator */}
+          <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 className="font-semibold text-gray-900">
+                  <i className="fa-solid fa-wand-magic-sparkles mr-2 text-blue-600"></i>
+                  AI Job Description Generator
+                </h3>
+                <p className="text-sm text-gray-600 mt-1">
+                  Generate a job description, responsibilities and requirements using AI.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGenerateDescription}
+                disabled={generating}
+                className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-4 py-2.5 rounded-lg font-medium text-sm transition whitespace-nowrap"
+              >
+                {generating ? (
+                  <>
+                    <i className="fa-solid fa-spinner fa-spin mr-2"></i>
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <i className="fa-solid fa-wand-magic-sparkles mr-2"></i>
+                    Generate with AI
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+
+
           <div>
             <label className="block text-sm font-medium text-gray-800 mb-2">
               Job Description
@@ -367,12 +471,26 @@ function ManageJob() {
             />
           </div>
 
-          <button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-semibold transition"
-          >
-            {isEditing ? 'Save Changes' : 'Post Job'}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-3">
+
+            <button
+              type="submit"
+              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-semibold transition"
+            >
+              {isEditing ? 'Save Changes' : 'Post Job'}
+            </button>
+
+            {isEditing && (
+              <button
+                type="button"
+                onClick={() => navigate('/recruiter-dashboard/my-jobs')}
+                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-lg font-semibold transition"
+              >
+                Cancel
+              </button>
+            )}
+
+          </div>
 
         </form>
       </div>

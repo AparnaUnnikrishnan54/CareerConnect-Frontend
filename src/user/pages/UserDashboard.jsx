@@ -273,9 +273,10 @@ function UserDashboard() {
   }
 
   // Exclude jobs that the user has already applied to
-  const availableJobs = jobs.filter(
-    job => !appliedJobIds.includes(String(job._id))
-  )
+  const availableJobs = jobs
+  // .filter(
+  //   job => !appliedJobIds.includes(String(job._id))
+  // )
   return (
     <div className='min-h-screen bg-gray-50'>
 
@@ -284,8 +285,8 @@ function UserDashboard() {
       <section className="px-4 sm:px-6 lg:px-8 pt-6 md:pt-8">
 
         {/* Welcome Banner */}
-        <section className="relative overflow-hidden h-[110px] rounded-xl
-  bg-gradient-to-r from-[#DCDFFF] via-[#E9E9FF] to-[#E4E6FF]
+        <section className="relative overflow-hidden h-27.5 rounded-xl
+  bg-linear-to-r from-[#DCDFFF] via-[#E9E9FF] to-[#E4E6FF]
   px-6 md:px-8 flex items-center">
 
           {/* Welcome text */}

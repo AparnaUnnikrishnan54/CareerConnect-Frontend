@@ -34,3 +34,14 @@ export const updateJobAPI = (id, jobData) => {
 export const getMyRecruiterJobByIdAPI = (id) => {
     return apiService('GET', `/jobs/myjobs/${id}`)
 }
+
+// Fetch personalized match for a particular job
+export const getJobMatchAPI = (id) => {
+    return apiService('GET', `/jobs/${id}/match`)
+}
+
+
+// Generate job description using AI
+export const generateJobDescriptionAPI = (jobDetails) => {
+    return apiService('POST', '/jobs/generate-description', jobDetails)
+}

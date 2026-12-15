@@ -12,7 +12,7 @@ import { useState } from 'react'
 import { useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getMyProfileAPI } from '../../api/allApi/profileAPI'
-import {applyForJobAPI} from '../../api/allApi/applicationAPI'
+import { applyForJobAPI } from '../../api/allApi/applicationAPI'
 
 
 function ApplicationForm() {
@@ -25,67 +25,68 @@ function ApplicationForm() {
   const [submitError, setSubmitError] = useState('')
   const [submitSuccess, setSubmitSuccess] = useState('')
 
-const navigate = useNavigate()
-const { id: jobId } = useParams()
+  const navigate = useNavigate()
+  const { id: jobId } = useParams()
 
-const handleSubmit=async(e)=>{
-  e.preventDefault()
+  const handleSubmit = async (e) => {
+    e.preventDefault()
 
-  setSubmitError('')
-  setSubmitSuccess('')
-  if(!user?.resume){
-    setSubmitError('Please upload your resume before applying.')
-    return
+    setSubmitError('')
+    setSubmitSuccess('')
+    if (!user?.resume) {
+      setSubmitError('Please upload your resume before applying.')
+      return
+    }
+    try {
+      setSubmitting(true)
+      // Submit application to backend
+      const response = await applyForJobAPI(jobId, { coverLetter: coverLetter.trim() })
+      // Show success message
+      setSubmitSuccess(response.data.message || 'Application submitted successfully!')
+
+      setTimeout(() => {
+        navigate('/user-dashboard/applicationSuccess')
+      }, 1000)
+
+
+
+    } catch (err) {
+      setSubmitError(
+        err.response?.data?.message ||
+        'Unable to submit your application. Please try again.'
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
-  try {
-    setSubmitting(true)
-    // Submit application to backend
-    const response=await applyForJobAPI(jobId,{coverLetter:coverLetter.trim()})
-    // Show success message
-    setSubmitSuccess(response.data.message|| 'Application submitted successfully!')
-    
-    setTimeout(() => {
-      navigate('/user-dashboard/applicationSuccess')
-    }, 1000)
 
-
-
-  } catch (err) {
-    setSubmitError(
-      err.response?.data?.message ||
-      'Unable to submit your application. Please try again.'
-    )
-  } finally {
-    setSubmitting(false)
-  }
-}
-
-  useEffect(()=>{
-    const fetchProfile=async()=>{
+  useEffect(() => {
+    const fetchProfile = async () => {
       try {
-        const response=await getMyProfileAPI()
+        const response = await getMyProfileAPI()
         setUser(response.data.user)
       } catch (err) {
         setError(
-        err.response?.data?.message || 'Unable to load your profile.'
-      )
-    } finally {
-      setLoading(false)
-    }
+          err.response?.data?.message || 'Unable to load your profile.'
+        )
+      } finally {
+        setLoading(false)
+      }
     }
 
     fetchProfile()
-  },[])
+  }, [])
+
 
   if (loading) {
-  return (
-    <div className="bg-white border border-gray-200 rounded-xl p-6">
-      <p className="text-sm text-gray-500 text-center">
-        Loading your profile...
-      </p>
-    </div>
-  )
-}
+    return (
+      <div className="bg-white border border-gray-200 rounded-xl p-6">
+        <p className="text-sm text-gray-500 text-center">
+          Loading your profile...
+        </p>
+      </div>
+    )
+  }
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-5 md:p-6">
 
@@ -100,11 +101,11 @@ const handleSubmit=async(e)=>{
         </p>
       </div>
 
-{error && (
-  <p className="bg-red-50 text-red-600 border border-red-200 rounded-lg p-3 text-sm">
-    {error}
-  </p>
-)}
+      {error && (
+        <p className="bg-red-50 text-red-600 border border-red-200 rounded-lg p-3 text-sm">
+          {error}
+        </p>
+      )}
       <form className="space-y-5" onSubmit={handleSubmit}>
 
         {/* Applicant Details */}
@@ -169,50 +170,52 @@ const handleSubmit=async(e)=>{
             Resume
           </h3>
 
-          {user?.resume?(
+          {user?.resume ? (
             <div className="flex items-center justify-between gap-3 bg-blue-50 border border-blue-100 rounded-lg p-4">
 
-            <div className="flex items-center gap-3 min-w-0">
-              <FontAwesomeIcon
-                icon={faFilePdf}
-                className="text-red-500 text-2xl"
-              />
+              <div className="flex items-center gap-3 min-w-0">
+                <FontAwesomeIcon
+                  icon={faFilePdf}
+                  className="text-red-500 text-2xl"
+                />
 
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-gray-800">
-                  Your uploaded resume
-                </p>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-gray-800">
+                    Your uploaded resume
+                  </p>
 
-                <p className="text-xs text-green-600 mt-1">
-                  Ready to submit
-                </p>
+                  <p className="text-xs text-green-600 mt-1">
+                    Ready to submit
+                  </p>
+                </div>
               </div>
+
+              <a
+                href={`${import.meta.env.VITE_API_URL}${user.resume}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-blue-600 font-medium hover:underline shrink-0"
+              >
+                View
+              </a>
+
             </div>
+          ) : (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
 
-            <a
-              href="#"
-              className="text-sm text-blue-600 font-medium hover:underline shrink-0"
-            >
-              View
-            </a>
+              <p className="text-sm text-red-700 mb-1">
+                You haven't uploaded a resume yet.
+                <Link
+                  to="/user-dashboard/profile"
+                  className="text-sm text-blue-500 font-semibold hover:underline"
+                >
+                  {' '}Upload Resume
+                </Link>
+              </p>
 
-          </div>
-          ):(
-             <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-
-    <p className="text-sm text-red-700 mb-1">
-      You haven't uploaded a resume yet. 
-          <Link
-      to="/user-dashboard/profile"
-      className="text-sm text-blue-500 font-semibold hover:underline"
-    >
-      {' '}Upload Resume
-    </Link>
-    </p>
-
-  </div>
+            </div>
           )
-}
+          }
           <Link
             to="/user-dashboard/profile"
             className="inline-flex items-center gap-2 text-sm text-blue-600 font-medium mt-3 hover:underline"
@@ -241,16 +244,16 @@ const handleSubmit=async(e)=>{
         </div>
 
         {submitError && (
-  <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">
-    {submitError}
-  </div>
-)}
+          <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">
+            {submitError}
+          </div>
+        )}
 
-{submitSuccess && (
-  <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg p-3">
-    {submitSuccess}
-  </div>
-)}
+        {submitSuccess && (
+          <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg p-3">
+            {submitSuccess}
+          </div>
+        )}
 
         {/* Submit */}
         <button disabled={submitting || !user?.resume}

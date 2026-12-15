@@ -140,7 +140,7 @@ function SavedJobs() {
                               : `${import.meta.env.VITE_API_URL}${job.postedBy.companyLogo}`
                           }
                           alt={`${job.companyName} logo`}
-                          className="w-full h-full object-contain"
+                          className="w-full h-full object-cover"
                         />
                       ) : (
                         <span>

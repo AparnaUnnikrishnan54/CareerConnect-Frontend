@@ -1,16 +1,31 @@
 import { faBars, faBell, faLock, faSignOutAlt, faUser, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useUserProfile } from '../../context/UserProfileContext'
 import { logoutUser } from '../../utils/logout'
+import { getMyNotificationsAPI } from '../../api/allApi/notificationAPI'
 
 
 function UserHeader() {
     const [showDropdown, setShowDropdown] = useState(false)
     const [showMenu, setShowMenu] = useState(false)
     const { profile } = useUserProfile()
-    const navigate=useNavigate()
+    const navigate = useNavigate()
+    const [unreadCount, setUnreadCount] = useState(0)
+
+    useEffect(() => {
+        const fetchNotifications = async () => {
+            try {
+                const response = await getMyNotificationsAPI()
+                setUnreadCount(response.data.unreadCount)
+            } catch (error) {
+                console.error(error)
+            }
+        }
+
+        fetchNotifications()
+    }, [])
 
     const getProfileImageURL = (image) => {
         if (!image) return ''
@@ -55,10 +70,20 @@ function UserHeader() {
                             Contact Us
                         </Link>
 
-                        {/* <Link to="/user-dashboard/notification"
-                            className="text-sm lg:text-lg text-gray-900 hover:text-blue-600">
-                            <FontAwesomeIcon icon={faBell} /> Notifications
-                        </Link> */}
+                        <Link to="/user-dashboard/notification"
+                            className="text-base  text-gray-900 hover:text-blue-600">
+
+                            <span className="relative mr-1">
+                                <FontAwesomeIcon icon={faBell} />
+
+                                {unreadCount > 0 && (
+                                    <span className="absolute -top-3 -right-3 min-w-5 h-5 px-1 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                                        {unreadCount}+
+                                    </span>
+                                )}
+                            </span>
+                            Notifications
+                        </Link>
                     </div>
 
                     {/* Mobile Menu */}
@@ -99,12 +124,21 @@ function UserHeader() {
                                     Contact Us
                                 </Link>
 
-                                {/* <Link to="/user-dashboard/notification"
+                                <Link to="/user-dashboard/notification"
                                     onClick={() => setShowMenu(false)}
                                     className="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50">
-                                    <FontAwesomeIcon icon={faBell} className="mr-2" />
+
+                                    <span className="relative mr-2">
+                                        <FontAwesomeIcon icon={faBell} />
+
+                                        {unreadCount > 0 && (
+                                            <span className="absolute -top-3 -right-3 min-w-5 h-5 px-1 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                                                {unreadCount}+
+                                            </span>
+                                        )}
+                                    </span>
                                     Notifications
-                                </Link> */}
+                                </Link>
 
                             </div>
                         )}

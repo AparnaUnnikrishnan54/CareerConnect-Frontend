@@ -13,6 +13,7 @@ import {
 
 import { getMyInterviewsAPI } from '../../api/allApi/interviewAPI'
 import { respondToInterviewAPI } from '../../api/allApi/interviewAPI'
+import { useSearchParams } from 'react-router-dom'
 
 
 function UserInterviews() {
@@ -22,6 +23,8 @@ function UserInterviews() {
     const [error, setError] = useState('')
     const [filter, setFilter] = useState('All')
     const [selectedInterview, setSelectedInterview] = useState(null)
+    const [searchParams] = useSearchParams()
+    const interviewIdFromURL = searchParams.get('interviewId')
 
     // Fetch logged-in user's interviews
     const fetchInterviews = async () => {
@@ -47,6 +50,25 @@ function UserInterviews() {
     useEffect(() => {
         fetchInterviews()
     }, [])
+
+    //scroll to the interview
+    useEffect(() => {
+        if (loading || !interviewIdFromURL || interviews.length === 0) {
+            return
+        }
+
+        const targetInterview = interviews.find(
+            interview => interview._id === interviewIdFromURL
+        )
+
+        if (targetInterview) {
+            document.getElementById(`interview-${interviewIdFromURL}`)
+                ?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                })
+        }
+    }, [interviews, loading, interviewIdFromURL])
 
     // Format date
     const formatDate = (date) => {
@@ -99,37 +121,37 @@ function UserInterviews() {
     //response- accept/decline interview
     const handleInterviewResponse = async (interviewId, confirmationStatus) => {
 
-    // Ask for confirmation only when declining
-    if (confirmationStatus === 'Declined') {
-        const confirmDecline = window.confirm(
-            'Are you sure you want to decline this interview?'
-        )
+        // Ask for confirmation only when declining
+        if (confirmationStatus === 'Declined') {
+            const confirmDecline = window.confirm(
+                'Are you sure you want to decline this interview?'
+            )
 
-        if (!confirmDecline) return
+            if (!confirmDecline) return
+        }
+
+        try {
+            await respondToInterviewAPI(interviewId, confirmationStatus)
+
+            // Update interview in the list
+            setInterviews(prev => prev.map(interview =>
+                interview._id === interviewId
+                    ? { ...interview, confirmationStatus }
+                    : interview
+            ))
+
+            // Update the selected interview in the modal
+            setSelectedInterview(prev =>
+                prev && prev._id === interviewId
+                    ? { ...prev, confirmationStatus }
+                    : prev
+            )
+
+        } catch (error) {
+            console.log(error)
+            alert('Failed to update interview response')
+        }
     }
-
-    try {
-        await respondToInterviewAPI(interviewId, confirmationStatus)
-
-        // Update interview in the list
-        setInterviews(prev => prev.map(interview =>
-            interview._id === interviewId
-                ? { ...interview, confirmationStatus }
-                : interview
-        ))
-
-        // Update the selected interview in the modal
-        setSelectedInterview(prev =>
-            prev && prev._id === interviewId
-                ? { ...prev, confirmationStatus }
-                : prev
-        )
-
-    } catch (error) {
-        console.log(error)
-        alert('Failed to update interview response')
-    }
-}
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -209,7 +231,11 @@ function UserInterviews() {
                             return (
                                 <div
                                     key={interview._id}
-                                    className="p-5 hover:bg-gray-50 transition"
+                                    id={`interview-${interview._id}`}
+                                    className={`p-5 transition rounded-lg ${interview._id === interviewIdFromURL
+                                            ? 'bg-indigo-50 border-2 border-indigo-500 shadow-md'
+                                            : 'hover:bg-gray-50'
+                                        }`}
                                 >
 
                                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
