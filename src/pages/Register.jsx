@@ -1,11 +1,15 @@
 import { faBuilding, faEnvelope, faEye, faEyeSlash, faLock, faUser, faUserCheck } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import api from "../api/axiosInstance";
 import { toast } from 'react-toastify'
+import { GoogleLogin } from '@react-oauth/google'
+
 
 function Register() {
+
+
   const [showPswd, setShowPswd] = useState(false)
   const [showConfirmPswd, setShowConfirmPswd] = useState(false)
   const [searchParams] = useSearchParams()
@@ -34,32 +38,78 @@ function Register() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
+  const [googleCredential, setGoogleCredential] = useState(null)
+  const [googleRegisterMode, setGoogleRegisterMode] = useState(false)
+
+  const [showTermsModal, setShowTermsModal] = useState(false)
+
+
   const handleRegister = async (e) => {
     e.preventDefault()
+
     if (!termsAccepted) {
       setShowTermsError(true)
       return
     }
 
     setShowTermsError(false)
-    // Check whether passwords match
-    if (password !== confirmPassword) {
+
+    // Check passwords only for normal registration
+    if (!googleRegisterMode && password !== confirmPassword) {
       toast.error('Passwords do not match')
       return
     }
+
     try {
       setError('')
       setLoading(true)
 
-      const response = await api.post('/users/register', {
-        username,
-        email,
-        password,
-        role: role === 'job-seeker' ? 'jobSeeker' : 'recruiter',
-        ...(role === 'recruiter' && { companyName ,website,companyLocation,industry,companySize,companyDescription})
-      })
+      let response
+
+      if (googleRegisterMode) {
+        // Google recruiter registration
+        response = await api.post('/users/google-register', {
+          credential: googleCredential,
+          role: 'recruiter',
+          companyDetails: {
+            companyName,
+            website,
+            companyLocation,
+            industry,
+            companySize,
+            companyDescription
+          }
+        })
+      } else {
+        // Normal email/password registration
+        response = await api.post('/users/register', {
+          username,
+          email,
+          password,
+          role: role === 'job-seeker' ? 'jobSeeker' : 'recruiter',
+          ...(role === 'recruiter' && {
+            companyName,
+            website,
+            companyLocation,
+            industry,
+            companySize,
+            companyDescription
+          })
+        })
+      }
+
       toast.success(response.data.message || 'Registration successful!')
 
+      // Google registration returns a token, so log in automatically
+      if (googleRegisterMode) {
+        sessionStorage.setItem('token', response.data.token)
+        sessionStorage.setItem('user', JSON.stringify(response.data.user))
+
+        navigate('/recruiter-dashboard')
+        return
+      }
+
+      // Normal registration redirects to login
       setTimeout(() => {
         navigate(
           role === 'recruiter'
@@ -72,8 +122,48 @@ function Register() {
       toast.error(
         error.response?.data?.message || 'Registration failed. Please try again.'
       )
+    } finally {
+      setLoading(false)
     }
-    finally {
+  }
+
+  const handleGoogleRegister = async (credential) => {
+    if (!termsAccepted) {
+      setShowTermsError(true)
+      toast.error('Please accept the Terms & Conditions first.')
+      return
+    }
+
+    setShowTermsError(false)
+    try {
+      setError('')
+      setLoading(true)
+
+      // For recruiters, wait until company details are provided
+      if (role === 'recruiter') {
+        setGoogleCredential(credential)
+        setGoogleRegisterMode(true)
+        return
+      }
+
+      // Register job seeker immediately
+      const response = await api.post('/users/google-register', {
+        credential,
+        role: 'jobSeeker'
+      })
+
+      toast.success(response.data.message || 'Google registration successful!')
+
+      sessionStorage.setItem('token', response.data.token)
+      sessionStorage.setItem('user', JSON.stringify(response.data.user))
+
+      navigate('/user-dashboard')
+
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || 'Google registration failed.'
+      )
+    } finally {
       setLoading(false)
     }
   }
@@ -103,34 +193,39 @@ function Register() {
                 <option value="recruiter">Recruiter</option>
               </select>
             </div>
-            {/* full name /recruiter name  */}
-            <div>
-              <label htmlFor="name" className='text-sm font-semibold text-gray-700'>
-                {
-                  role == 'job-seeker' ? 'Full Name' : 'Recruiter Name'
-                }
-              </label>
-              <div className='mt-2 relative'>
-                <FontAwesomeIcon icon={faUser} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
-                <input value={username} onChange={(e) => setUsername(e.target.value)} type="text" placeholder='Enter your name' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
-              </div>
-            </div>
+
+            {!googleRegisterMode && (
+              <>
+                {/* full name /recruiter name  */}
+                <div>
+                  <label htmlFor="name" className='text-sm font-semibold text-gray-700'>
+                    {
+                      role == 'job-seeker' ? 'Full Name' : 'Recruiter Name'
+                    }
+                  </label>
+                  <div className='mt-2 relative'>
+                    <FontAwesomeIcon icon={faUser} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
+                    <input value={username} onChange={(e) => setUsername(e.target.value)} type="text" placeholder='Enter your name' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
+                  </div>
+                </div>
 
                 {/* email */}
-            <div>
-              <label htmlFor="email" className='text-sm font-semibold text-gray-700'>{role === 'job-seeker' ? 'Email' : 'Work Email'}</label>
-              <div className='mt-2 relative'>
-                <FontAwesomeIcon icon={faEnvelope} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
-                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder='Enter your email' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
-              </div>
-            </div>
+                <div>
+                  <label htmlFor="email" className='text-sm font-semibold text-gray-700'>{role === 'job-seeker' ? 'Email' : 'Work Email'}</label>
+                  <div className='mt-2 relative'>
+                    <FontAwesomeIcon icon={faEnvelope} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
+                    <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder='Enter your email' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
+                  </div>
+                </div>
+              </>
+            )}
 
-            
+
             {/* Additional company details - recruiter only */}
             {role === 'recruiter' && (
               <>
-              {/* company name */}
-              <div>
+                {/* company name */}
+                <div>
                   <label className="text-sm font-semibold text-gray-700">
                     Company Name
                   </label>
@@ -232,36 +327,41 @@ function Register() {
               </>
             )}
 
-            {/* password */}
-            <div>
-              <label htmlFor="password" className='text-sm font-semibold text-gray-700'>Password</label>
-              <div className='mt-2 relative'>
-                <FontAwesomeIcon icon={faLock} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
-                <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPswd ? "text" : "password"} placeholder='Create a password' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
-                <button onClick={() => setShowPswd(!showPswd)} type='button' className='absolute right-4 top-1/2 -translate-1/2 text-gray-400'>
-                  <FontAwesomeIcon icon={showPswd ? faEyeSlash : faEye} />
-                </button>
-              </div>
-            </div>
-            {/* confirm password */}
-            <div>
-              <label htmlFor="confirmPassword" className='text-sm font-semibold text-gray-700'>Confirm Password</label>
-              <div className='mt-2 relative'>
-                <FontAwesomeIcon icon={faLock} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
-                <input value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} type={showConfirmPswd ? "text" : "password"} placeholder='Confirm your password' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
-                <button onClick={() => setShowConfirmPswd(!showConfirmPswd)} type='button' className='absolute right-4 top-1/2 -translate-1/2 text-gray-400'>
-                  <FontAwesomeIcon icon={showConfirmPswd ? faEyeSlash : faEye} />
-                </button>
-              </div>
-              {confirmPassword.length > 0 && (
-                <p className={`text-xs mt-2 ${password === confirmPassword ? 'text-green-600' : 'text-red-500'
-                  }`}>
-                  {password === confirmPassword
-                    ? 'Passwords match'
-                    : 'Passwords do not match'}
-                </p>
-              )}
-            </div>
+            {!googleRegisterMode && (
+              <>
+                {/* password */}
+                <div>
+                  <label htmlFor="password" className='text-sm font-semibold text-gray-700'>Password</label>
+                  <div className='mt-2 relative'>
+                    <FontAwesomeIcon icon={faLock} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
+                    <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPswd ? "text" : "password"} placeholder='Create a password' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
+                    <button onClick={() => setShowPswd(!showPswd)} type='button' className='absolute right-4 top-1/2 -translate-1/2 text-gray-400'>
+                      <FontAwesomeIcon icon={showPswd ? faEyeSlash : faEye} />
+                    </button>
+                  </div>
+                </div>
+                {/* confirm password */}
+                <div>
+                  <label htmlFor="confirmPassword" className='text-sm font-semibold text-gray-700'>Confirm Password</label>
+                  <div className='mt-2 relative'>
+                    <FontAwesomeIcon icon={faLock} className='absolute top-1/2 -translate-y-1/2 left-4 text-gray-400' />
+                    <input value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} type={showConfirmPswd ? "text" : "password"} placeholder='Confirm your password' required className='w-full border border-gray-200 rounded-lg py-3 pl-11 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100' />
+                    <button onClick={() => setShowConfirmPswd(!showConfirmPswd)} type='button' className='absolute right-4 top-1/2 -translate-1/2 text-gray-400'>
+                      <FontAwesomeIcon icon={showConfirmPswd ? faEyeSlash : faEye} />
+                    </button>
+                  </div>
+                  {confirmPassword.length > 0 && (
+                    <p className={`text-xs mt-2 ${password === confirmPassword ? 'text-green-600' : 'text-red-500'
+                      }`}>
+                      {password === confirmPassword
+                        ? 'Passwords match'
+                        : 'Passwords do not match'}
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
+
 
             {/* terms and conditions */}
             <div>
@@ -272,7 +372,14 @@ function Register() {
                     setTermsAccepted(e.target.checked)
                     setShowTermsError(false)
                   }} />
-                <span>I agree to the <Link to='/terms' className='text-blue-600 hover:underline'>Terms & Conditions </Link>and Privacy Policy. </span>
+                <span>I agree to the
+                  <button
+                    type="button"
+                    onClick={() => setShowTermsModal(true)}
+                    className="text-blue-600 hover:underline"
+                  >
+                    Terms & Conditions
+                  </button>and Privacy Policy. </span>
               </label>
               {showTermsError && (
                 <p className='text-red-500 text-xs mt-1 ml-6'>
@@ -282,14 +389,19 @@ function Register() {
             </div>
             {/* create ac btn  */}
             <button type='submit' disabled={loading} className='text-white bg-blue-600 font-semibold w-full py-2 flex gap-3 items-center justify-center rounded-lg hover:bg-blue-700 transition-colors'>
-              <FontAwesomeIcon icon={faUserCheck} /> {loading ? 'Registering...' : 'Register'}
+              <FontAwesomeIcon icon={faUserCheck} />
+              {loading
+                ? 'Registering...'
+                : googleRegisterMode
+                  ? 'Complete Google Registration'
+                  : 'Register'}
             </button>
 
             {error && <p className="text-red-500">{error}</p>}
           </form>
 
           {/* login  */}
-          <p className='text-sm text-gray-600 mt-7 text-center'>Already have an account?
+          <p className='text-sm text-gray-600 my-3 text-center'>Already have an account?
             <Link
               to={role === 'recruiter' ? '/login?role=recruiter' : '/login'}
               className='text-blue-600 font-semibold hover:text-blue-800'
@@ -297,6 +409,29 @@ function Register() {
               Login
             </Link>
           </p>
+
+          {/* Continue with Google */}
+          {!googleRegisterMode && (
+            <>
+              <div className="flex items-center gap-3">
+                <div className="flex-1 border-t border-gray-200"></div>
+                <span className="text-sm text-gray-400">OR</span>
+                <div className="flex-1 border-t border-gray-200"></div>
+              </div>
+
+              <div className='mt-3'>
+                <GoogleLogin
+                  onSuccess={(credentialResponse) => {
+                    handleGoogleRegister(credentialResponse.credential)
+                  }}
+                  onError={() => {
+                    toast.error('Google registration failed. Please try again.')
+                  }}
+                />
+              </div>
+            </>
+          )}
+
         </div>
 
         {/* right side- illustration */}
@@ -307,6 +442,83 @@ function Register() {
         </div>
 
       </div>
+
+
+
+
+      {showTermsModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+
+
+
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-xl font-bold text-gray-800">
+                Terms & Conditions
+              </h2>
+
+              <button
+                type="button"
+                onClick={() => setShowTermsModal(false)}
+                className="text-2xl text-gray-500 hover:text-gray-800"
+              >
+                &times;
+              </button>
+            </div>
+
+
+
+
+            <ul className='space-y-6 text-gray-600 leading-7'>
+              <li>
+                <h2 className='text-lg font-semibold text-gray-900 mb-1'>1. Acceptance of Terms</h2>
+                <p>By creating an account on CareerConnect, you agree to follow these terms when using our job portal.</p>
+              </li>
+
+              <li>
+                <h2 className='text-lg font-semibold text-gray-900 mb-1'>2. User Accounts</h2>
+                <p>Users should provide accurate information and keep their account credentials secure.</p>
+              </li>
+
+              <li>
+                <h2 className='text-lg font-semibold text-gray-900 mb-1'>3. Job Seekers</h2>
+                <p>Job seekers can browse jobs and apply for suitable opportunities using accurate information.</p>
+              </li>
+
+              <li>
+                <h2 className='text-lg font-semibold text-gray-900 mb-1'>4. Employers</h2>
+                <p>Employers should provide accurate job descriptions when publishing vacancies.</p>
+              </li>
+
+              <li>
+                <h2 className='text-lg font-semibold text-gray-900 mb-1'>5. Responsible Use</h2>
+                <p>Users must not misuse the platform or submit misleading information.</p>
+              </li>
+
+              <li>
+                <h2 className='text-lg font-semibold text-gray-900 mb-1'>6. Contact</h2>
+                <p>Contact the CareerConnect team if you have questions about these terms.</p>
+              </li>
+
+            </ul>
+
+
+
+
+
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowTermsModal(false)}
+                className="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
+              >
+                Close
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
     </section>
   )
 }

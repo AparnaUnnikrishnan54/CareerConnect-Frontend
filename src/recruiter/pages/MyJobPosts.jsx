@@ -1,5 +1,5 @@
 
-import { faSearch, faUserGroup, faBriefcase, faPen } from '@fortawesome/free-solid-svg-icons'
+import { faSearch, faUserGroup, faBriefcase, faPen, faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -88,10 +88,17 @@ function MyJobPosts() {
         <div className="space-y-6">
 
             {/* Heading */}
-            <div>
+            <div className='flex items-center justify-between'>
                 <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
                     My Job Posts
                 </h1>
+                <Link
+                          to="/recruiter-dashboard/post-job"
+                          className="bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-sm"
+                        >
+                          <FontAwesomeIcon icon={faPlus} />
+                        Post a Job
+                        </Link>
             </div>
 
             {/* Search bar */}

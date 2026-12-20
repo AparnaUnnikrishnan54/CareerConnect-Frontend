@@ -8,12 +8,13 @@ import {
     faVideo,
     faLocationDot,
     faEye,
+    faBrain,
     faLink
 } from '@fortawesome/free-solid-svg-icons'
 
 import { getMyInterviewsAPI } from '../../api/allApi/interviewAPI'
 import { respondToInterviewAPI } from '../../api/allApi/interviewAPI'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 
 function UserInterviews() {
@@ -163,8 +164,62 @@ function UserInterviews() {
                 </h1>
             </div>
 
+{/* AI Interview Preparation Banner */}
+
+    <div className=" relative overflow-hidden bg-linear-to-br from-indigo-700 via-indigo-500 to-purple-700 rounded-2xl p-6 md:p-7 shadow-md">
+
+        {/* Decorative background circles */}
+        <div className="absolute -top-12 -right-10 w-40 h-40 bg-white/10 rounded-full"></div>
+        <div className="absolute -bottom-16 right-24 w-36 h-36 bg-purple-300/20 rounded-full"></div>
+
+        <div className="relative z-10">
+
+            {/* Icon and heading */}
+            <div className="flex items-center gap-3 mb-4">
+
+                <div className="w-12 h-12 rounded-xl bg-white/20 border border-white/20 flex items-center justify-center shrink-0">
+                    <FontAwesomeIcon
+                        icon={faBrain}
+                        className="text-white text-xl"
+                    />
+                </div>
+
+                <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <h2 className="text-lg md:text-xl font-bold text-white">
+                            AI Interview Preparation
+                        </h2>
+{/* 
+                        <span className="text-xs font-semibold bg-purple-200 text-purple-900 px-2.5 py-1 rounded-full">
+                            AI Powered
+                        </span> */}
+                    </div>
+                </div>
+
+            </div>
+
+            {/* Description */}
+            <p className="text-indigo-100 text-sm md:text-base leading-relaxed mb-5 ">
+                Get ready for your next interview! Generate personalised interview questions based on your applied jobs and resume, and prepare with AI-powered sample answers and tips.
+            </p>
+
+            {/* Full width button */}
+                <Link
+                to="/user-dashboard/ai-interview-preparation"
+                className="w-full  inline-flex items-center justify-center gap-2 bg-white hover:bg-indigo-50 text-indigo-700 px-5 py-3 rounded-xl font-semibold text-base transition duration-200 shadow-sm"
+            >
+                <FontAwesomeIcon icon={faBrain} />
+                Prepare for an Interview
+            </Link>
+
+        </div>
+
+    </div>
+
+
 
             {/* Filters */}
+            <div className='mt-4 mb-3 font-semibold text-base text-gray-900'>Filters</div>
             <div className="flex flex-wrap gap-2 mb-5">
 
                 {[
@@ -194,6 +249,7 @@ function UserInterviews() {
             </div>
 
             {/* Interview list */}
+            <div className='mt-4 mb-3 font-semibold text-base text-gray-900'>Interview List</div>
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
 
                 {loading ? (

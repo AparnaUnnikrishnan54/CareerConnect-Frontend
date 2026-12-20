@@ -6,7 +6,6 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Login from './pages/Login'
 import Register from './pages/Register'
-import Terms from './pages/Terms'
 import Jobs from './pages/Jobs'
 import JobDetails from './pages/JobDetails'
 import ApplicationSuccess from './user/pages/ApplicationSuccess'
@@ -62,7 +61,6 @@ function App() {
         <Route path='/' element={<Home />} />
         <Route path='/login' element={<Login />} />
         <Route path='/register' element={<Register />} />
-        <Route path='/terms' element={<Terms/>}/>
         <Route path='*' element={<NotFound />} />
         <Route path='/jobs' element={<Jobs/>}/>
         <Route path='/jobs/:id' element={<JobDetails/>}/>

@@ -8,6 +8,7 @@ import { useEffect } from 'react'
 
 import JobDescription from '../components/JobDescription'
 import { getJobByIdAPI, getJobMatchAPI } from '../api/allApi/jobAPI'
+import { getMyApplicationsAPI } from '../api/allApi/applicationAPI'
 
 
 function JobDetails() {
@@ -16,9 +17,14 @@ function JobDetails() {
   const [job, setJob] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-// Job match states
-const [jobMatch, setJobMatch] = useState(null)
-const [matchLoading, setMatchLoading] = useState(false)
+  // Job match states
+  const [jobMatch, setJobMatch] = useState(null)
+  const [matchLoading, setMatchLoading] = useState(false)
+
+
+  const [hasApplied, setHasApplied] = useState(false)
+  const [applicationCheckLoading, setApplicationCheckLoading] = useState(false)
+
 
   const navigate = useNavigate()
 
@@ -64,37 +70,71 @@ const [matchLoading, setMatchLoading] = useState(false)
     fetchJoDetails()
   }, [id])
 
-// Fetch personalized job match for logged-in job seekers
-useEffect(() => {
-  const fetchJobMatch = async () => {
-    const token = sessionStorage.getItem('token')
-    const user = JSON.parse(sessionStorage.getItem('user') || 'null')
+  // Fetch personalized job match for logged-in job seekers
+  useEffect(() => {
+    const fetchJobMatch = async () => {
+      const token = sessionStorage.getItem('token')
+      const user = JSON.parse(sessionStorage.getItem('user') || 'null')
 
-    // Only job seekers can see job match
-    if (!token || user?.role !== 'jobSeeker') {
-      setJobMatch(null)
-      return
+      // Only job seekers can see job match
+      if (!token || user?.role !== 'jobSeeker') {
+        setJobMatch(null)
+        return
+      }
+
+      try {
+        setMatchLoading(true)
+
+        const response = await getJobMatchAPI(id)
+
+        setJobMatch(response.data.match)
+
+      } catch (err) {
+        console.log('Error fetching job match:', err)
+        setJobMatch(null)
+
+      } finally {
+        setMatchLoading(false)
+      }
     }
 
-    try {
-      setMatchLoading(true)
+    fetchJobMatch()
+  }, [id])
 
-      const response = await getJobMatchAPI(id)
 
-      setJobMatch(response.data.match)
+  useEffect(() => {
+    const checkApplication = async () => {
+      const token = sessionStorage.getItem('token')
+      const user = JSON.parse(sessionStorage.getItem('user') || 'null')
 
-    } catch (err) {
-      console.log('Error fetching job match:', err)
-      setJobMatch(null)
+      if (!token || user?.role !== 'jobSeeker') {
+        setHasApplied(false)
+        return
+      }
 
-    } finally {
-      setMatchLoading(false)
+      try {
+        setApplicationCheckLoading(true)
+
+        const response = await getMyApplicationsAPI()
+        const applications = response.data.applications || []
+
+        const alreadyApplied = applications.some(application => {
+          const appliedJobId = application.job?._id || application.job
+          return String(appliedJobId) === String(id)
+        })
+
+        setHasApplied(alreadyApplied)
+
+      } catch (error) {
+        console.error('Error checking application:', error)
+      } finally {
+        setApplicationCheckLoading(false)
+      }
     }
-  }
 
-  fetchJobMatch()
-}, [id])
-  
+    checkApplication()
+  }, [id])
+
   // Loading state
   if (loading) {
     return (
@@ -123,15 +163,21 @@ useEffect(() => {
       <div className='px-4 mx-auto py-8'>
 
         {/* 1.back link */}
-        <Link
+        {/* <Link
   to={sessionStorage.getItem('token') && JSON.parse(sessionStorage.getItem('user') || 'null')?.role === 'jobSeeker'
     ? '/user-dashboard'
     : '/jobs'}
   className='text-blue-600 text-sm hover:text-blue-800'
 >
   <FontAwesomeIcon icon={faArrowLeft} /> Back
-</Link>
-
+</Link> */}
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="text-sm text-blue-600 hover:underline"
+        >
+          <FontAwesomeIcon icon={faArrowLeft} /> Back
+        </button>
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
 
           {/* Job description */}
@@ -139,142 +185,150 @@ useEffect(() => {
             <JobDescription job={job} />
           </div>
 
-         {/* Right side */}
-<div className="space-y-5 lg:sticky lg:top-24">
+          {/* Right side */}
+          <div className="space-y-5 lg:sticky lg:top-24">
             {/* Apply Now card */}
-          <aside className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm ">
+            <aside className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm ">
 
-            <h2 className="text-xl font-semibold text-gray-900">
-              Interested in this role?
-            </h2>
+              <h2 className="text-xl font-semibold text-gray-900">
+                Interested in this role?
+              </h2>
 
-            <p className="text-sm text-gray-500 mt-2 leading-relaxed">
-              Take the next step in your career. Submit your application
-              and let the recruiter know you're interested.
-            </p>
-
-            <button
-              type="button"
-              onClick={handleApplyNow}
-              className="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 rounded-lg transition duration-200"
-            >
-              Apply Now
-            </button>
-
-            <div className="border-t border-gray-100 mt-5 pt-4">
-              <p className="text-sm text-gray-500">
-                <span className="font-medium text-gray-700">
-                  Before applying:
-                </span>
-                {' '}Make sure your resume is uploaded to your profile.
+              <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+                Take the next step in your career. Submit your application
+                and let the recruiter know you're interested.
               </p>
-            </div>
 
-          </aside>
+              <button
+                type="button"
+                onClick={handleApplyNow}
+                disabled={hasApplied || applicationCheckLoading}
+                className={`w-full mt-6 font-medium py-3 rounded-lg transition duration-200 ${hasApplied
+                    ? 'bg-green-600 text-white cursor-not-allowed'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                  }`}
+              >
+                {applicationCheckLoading
+                  ? 'Checking application...'
+                  : hasApplied
+                    ? '✓ Already Applied'
+                    : 'Apply Now'}
+              </button>
 
-
-{/* Job Match card - Only for job seekers */}
-{sessionStorage.getItem('token') &&
-  JSON.parse(sessionStorage.getItem('user') || 'null')?.role === 'jobSeeker' && (
-
-    <aside className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-
-      <h2 className="text-lg font-bold text-gray-900">
-        Your Job Match
-      </h2>
-
-      {matchLoading ? (
-        <p className="text-sm text-gray-500 mt-4">
-          Calculating your job match...
-        </p>
-      ) : jobMatch ? (
-        <>
-
-          {/* Match percentage */}
-          <div className="flex items-center justify-between mt-5">
-            <span className="text-sm text-gray-600">
-              Profile compatibility
-            </span>
-
-            <span className="text-2xl font-bold text-indigo-600">
-              {jobMatch.matchPercentage}%
-            </span>
-          </div>
-
-          {/* Progress bar */}
-          <div className="w-full bg-gray-200 rounded-full h-2.5 mt-3">
-            <div
-              className="bg-indigo-600 h-2.5 rounded-full transition-all duration-500"
-              style={{
-                width: `${jobMatch.matchPercentage}%`
-              }}
-            />
-          </div>
-
-          {/* Match message */}
-          <p className="text-sm text-gray-600 mt-4 leading-relaxed">
-            {jobMatch.matchPercentage >= 80
-              ? 'Excellent match! Your profile aligns well with this job.'
-              : jobMatch.matchPercentage >= 60
-                ? 'Good match! You meet several of this job requirements.'
-                : jobMatch.matchPercentage >= 40
-                  ? 'Moderate match. Improving your skills could strengthen your profile.'
-                  : 'There is room to improve your profile for this job.'}
-          </p>
-
-          {/* Matching skills */}
-          {jobMatch.matchingSkills?.length > 0 && (
-            <div className="mt-5">
-
-              <h3 className="text-sm font-semibold text-green-700 mb-2">
-                Matching Skills
-              </h3>
-
-              <div className="flex flex-wrap gap-2">
-                {jobMatch.matchingSkills.map((skill, index) => (
-                  <span
-                    key={index}
-                    className="bg-green-50 text-green-700 border border-green-200 text-xs font-medium px-3 py-1.5 rounded-lg"
-                  >
-                    {skill}
+              <div className="border-t border-gray-100 mt-5 pt-4">
+                <p className="text-sm text-gray-500">
+                  <span className="font-medium text-gray-700">
+                    Before applying:
                   </span>
-                ))}
+                  {' '}Make sure your resume is uploaded to your profile.
+                </p>
               </div>
 
-            </div>
-          )}
+            </aside>
 
-          {/* Missing skills */}
-          {jobMatch.missingSkills?.length > 0 && (
-            <div className="mt-4">
 
-              <h3 className="text-sm font-semibold text-orange-700 mb-2">
-                Skills to Improve
-              </h3>
+            {/* Job Match card - Only for job seekers */}
+            {sessionStorage.getItem('token') &&
+              JSON.parse(sessionStorage.getItem('user') || 'null')?.role === 'jobSeeker' && (
 
-              <div className="flex flex-wrap gap-2">
-                {jobMatch.missingSkills.map((skill, index) => (
-                  <span
-                    key={index}
-                    className="bg-orange-50 text-orange-700 border border-orange-200 text-xs font-medium px-3 py-1.5 rounded-lg"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
+                <aside className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
 
-            </div>
-          )}
+                  <h2 className="text-lg font-bold text-gray-900">
+                    Your Job Match
+                  </h2>
 
-        </>
-      ) : (
-        <p className="text-sm text-gray-500 mt-4">
-          Job match information is currently unavailable.
-        </p>
-      )}
+                  {matchLoading ? (
+                    <p className="text-sm text-gray-500 mt-4">
+                      Calculating your job match...
+                    </p>
+                  ) : jobMatch ? (
+                    <>
 
-    </aside>
-  )}
+                      {/* Match percentage */}
+                      <div className="flex items-center justify-between mt-5">
+                        <span className="text-sm text-gray-600">
+                          Profile compatibility
+                        </span>
+
+                        <span className="text-2xl font-bold text-indigo-600">
+                          {jobMatch.matchPercentage}%
+                        </span>
+                      </div>
+
+                      {/* Progress bar */}
+                      <div className="w-full bg-gray-200 rounded-full h-2.5 mt-3">
+                        <div
+                          className="bg-indigo-600 h-2.5 rounded-full transition-all duration-500"
+                          style={{
+                            width: `${jobMatch.matchPercentage}%`
+                          }}
+                        />
+                      </div>
+
+                      {/* Match message */}
+                      <p className="text-sm text-gray-600 mt-4 leading-relaxed">
+                        {jobMatch.matchPercentage >= 80
+                          ? 'Excellent match! Your profile aligns well with this job.'
+                          : jobMatch.matchPercentage >= 60
+                            ? 'Good match! You meet several of this job requirements.'
+                            : jobMatch.matchPercentage >= 40
+                              ? 'Moderate match. Improving your skills could strengthen your profile.'
+                              : 'There is room to improve your profile for this job.'}
+                      </p>
+
+                      {/* Matching skills */}
+                      {jobMatch.matchingSkills?.length > 0 && (
+                        <div className="mt-5">
+
+                          <h3 className="text-sm font-semibold text-green-700 mb-2">
+                            Matching Skills
+                          </h3>
+
+                          <div className="flex flex-wrap gap-2">
+                            {jobMatch.matchingSkills.map((skill, index) => (
+                              <span
+                                key={index}
+                                className="bg-green-50 text-green-700 border border-green-200 text-xs font-medium px-3 py-1.5 rounded-lg"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+
+                        </div>
+                      )}
+
+                      {/* Missing skills */}
+                      {jobMatch.missingSkills?.length > 0 && (
+                        <div className="mt-4">
+
+                          <h3 className="text-sm font-semibold text-orange-700 mb-2">
+                            Skills to Improve
+                          </h3>
+
+                          <div className="flex flex-wrap gap-2">
+                            {jobMatch.missingSkills.map((skill, index) => (
+                              <span
+                                key={index}
+                                className="bg-orange-50 text-orange-700 border border-orange-200 text-xs font-medium px-3 py-1.5 rounded-lg"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+
+                        </div>
+                      )}
+
+                    </>
+                  ) : (
+                    <p className="text-sm text-gray-500 mt-4">
+                      Job match information is currently unavailable.
+                    </p>
+                  )}
+
+                </aside>
+              )}
 
           </div>
 
